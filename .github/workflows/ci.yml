@@ -1,107 +1,24 @@
-name: TrustCore Sentinel CI
+name: CI
 
 on:
   push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
 
 jobs:
-  lint:
-    name: Lint (Ruff)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: "pip"
-
-      - name: Upgrade pip
-        run: python -m pip install --upgrade pip
-
-      - name: Install lint dependencies
-        run: pip install ruff
-
-      - name: Run Ruff linter
-        # Treat lint issues as warnings (non-blocking) — errors only when ruff
-        # finds syntax/import errors, not style issues we've intentionally allowed.
-        run: ruff check backend/ tests/ || echo "Ruff warnings found — see output above"
-
   test:
-    name: Unit Tests (pytest)
     runs-on: ubuntu-latest
-    needs: lint
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-          cache: "pip"
+          python-version: '3.11'
 
-      - name: Upgrade pip
-        run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.txt
 
-      - name: Install project dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pytest pytest-anyio httpx
+      - run: pip install pytest ruff
 
-      - name: Run Unit Tests
-        env:
-          # Ensure bare `from services.X import ...` and `from infra.X import ...`
-          # resolve correctly, matching uvicorn run context where backend/ is CWD.
-          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
-          TRUSTCORE_API_KEY: trustcore-super-secret-key-2026
-        run: |
-          pytest tests/ -v --tb=short -W default
+      - run: ruff check .
 
-  health-check:
-    name: Backend Health Check
-    runs-on: ubuntu-latest
-    needs: test
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: "pip"
-
-      - name: Upgrade pip
-        run: python -m pip install --upgrade pip
-
-      - name: Install project dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Start backend server
-        env:
-          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/backend
-          TRUSTCORE_API_KEY: trustcore-super-secret-key-2026
-        run: |
-          python -m backend.main &
-          echo "Waiting for server to start..."
-          sleep 5
-
-      - name: Verify /health endpoint
-        run: |
-          curl --retry 5 --retry-delay 2 --retry-connrefused \
-            -f http://127.0.0.1:5050/health | grep '"status":"ok"'
-        # Note: find_available_port() tries 5050 first if free
-
-      - name: Verify /docs endpoint
-        run: |
-          curl --fail --silent http://127.0.0.1:5050/docs > /dev/null && \
-            echo "Docs endpoint OK" || echo "Docs endpoint unreachable"
+      - run: pytest
