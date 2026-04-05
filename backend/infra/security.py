@@ -2,7 +2,7 @@ import time
 from typing import Dict
 from fastapi import Request, HTTPException, Security
 from fastapi.security.api_key import APIKeyHeader
-from infra.config import API_KEY
+from backend.infra.config import API_KEY
 
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=True)
 

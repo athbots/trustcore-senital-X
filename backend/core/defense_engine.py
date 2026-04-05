@@ -1,7 +1,7 @@
 import psutil
 import time
 from typing import List, Dict, Any
-from infra.logger import get_logger
+from backend.infra.logger import get_logger
 from backend.core.event_bus import event_bus
 
 logger = get_logger("core.defense")

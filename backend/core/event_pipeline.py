@@ -1,6 +1,6 @@
 import asyncio
 from typing import Dict, Any, Callable, List
-from infra.logger import get_logger
+from backend.infra.logger import get_logger
 
 logger = get_logger("core.pipeline")
 
