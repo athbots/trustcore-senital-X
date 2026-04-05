@@ -1,9 +1,6 @@
 import time
 from fastapi import APIRouter, Depends
-from backend.services.response_engine import get_recent_actions, get_action_stats
-from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
 from backend.infra.security import verify_api_key, rate_limit
-from backend.schemas.system import SystemStatusResponse
 from backend.api.utils import get_safe_response, standardize_response
 
 router = APIRouter()
@@ -17,10 +14,10 @@ async def system_status():
         from backend.core.process_monitor import ProcessMonitor
         pm = ProcessMonitor()
         os_metrics = pm.get_system_metrics()
-        
+
         # Merge with last result if available
         res = state.last_result if hasattr(state, 'last_result') and state.last_result else {}
-        
+
         standard_data = {
             "trust_score": float(res.get("risk_score", 100)),
             "risk_level": str(res.get("risk", {}).get("threat_level", "SAFE")),
@@ -30,7 +27,7 @@ async def system_status():
             "process_count": int(len(pm.get_running_processes())),
             "status": "System Operational"
         }
-        
+
         return standardize_response(standard_data)
     except Exception as e:
         return get_safe_response("/system_status", e)

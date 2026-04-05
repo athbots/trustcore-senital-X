@@ -39,7 +39,7 @@ if __name__ == "__main__":
     h = test_health()
     s = test_status()
     a = test_analyze()
-    
+
     if all([h, s, a]):
         print("\n✅ All REST endpoints functional!")
     else:

@@ -21,7 +21,7 @@ async def analyze_event(req: ThreatEvent, request: Request) -> dict:
     """Analyze a security event through the full TrustCore AI pipeline."""
     start_time = time.time()
     request_id = str(uuid.uuid4())
-    
+
     try:
         from backend.services.analysis_service import run_full_analysis
         import backend.state as state
@@ -29,20 +29,20 @@ async def analyze_event(req: ThreatEvent, request: Request) -> dict:
         # Input Guard
         default_features = [500.0, 10.0, 0.45, 60.0, 0.0]
         is_default_features = req.features == default_features or all(f == 0 for f in req.features)
-        
+
         if not req.text and is_default_features:
             from fastapi import HTTPException
             raise HTTPException(status_code=400, detail="Malformed Request: No viable signals provided")
 
         result = run_full_analysis(req.model_dump())
-        
+
         process_time_ms = (time.time() - start_time) * 1000
         result["request_id"] = request_id
         result["processing_time_ms"] = round(process_time_ms, 2)
         result["timestamp"] = datetime.now(timezone.utc).isoformat()
-        
+
         state.last_result = result
-        
+
         from backend.infra.audit_logger import log_audit_event
         client_ip = request.client.host if request.client else "unknown"
         log_audit_event(
@@ -55,13 +55,13 @@ async def analyze_event(req: ThreatEvent, request: Request) -> dict:
             action=result.get("response", {}).get("action", "LOG"),
             response_time_ms=process_time_ms
         )
-        
+
         from backend.core.process_monitor import ProcessMonitor
         pm = ProcessMonitor()
         metrics = pm.get_system_metrics()
-        
+
         threat_level = str(result.get("risk", {}).get("threat_level", "SAFE"))
-        
+
         standard_data = {
             "trust_score": float(result.get("risk_score", 100 - result.get("trust_score", 0))),
             "risk_level": threat_level,
@@ -71,9 +71,9 @@ async def analyze_event(req: ThreatEvent, request: Request) -> dict:
             "process_count": int(len(pm.get_running_processes())),
             "status": "Analysis Complete"
         }
-        
+
         return standardize_response(standard_data)
-        
+
     except Exception as e:
         # Check if it's already an HTTPException (like our 400)
         from fastapi import HTTPException

@@ -23,19 +23,19 @@ ip_tracker: Dict[str, list[float]] = {}
 async def rate_limit(request: Request):
     client_ip = request.client.host if request.client else "unknown"
     now = time.time()
-    
+
     # Initialize Tracker
     if client_ip not in ip_tracker:
         ip_tracker[client_ip] = []
-        
+
     # Flush expired tokens
     ip_tracker[client_ip] = [ts for ts in ip_tracker[client_ip] if now - ts < RATE_LIMIT_WINDOW]
-    
+
     if len(ip_tracker[client_ip]) >= MAX_REQUESTS_PER_MIN:
         raise HTTPException(
             status_code=429,
             detail="Too Many Requests: Rate limit exceeded"
         )
-        
+
     ip_tracker[client_ip].append(now)
     return client_ip

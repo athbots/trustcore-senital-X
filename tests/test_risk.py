@@ -8,12 +8,12 @@ def test_risk_engine_weighting_low():
         "source_ip": "127.0.0.1",
         "repeat_offender": False
     }
-    
+
     phishing_result = 0.10
     anomaly_result = 0.10
-    
+
     risk_output = compute_risk(phishing_result, anomaly_result, event_data)
-    
+
     assert risk_output["risk_score"] < 35
     assert risk_output["threat_level"] in ["SAFE", "LOW"]
     assert "LOG" in risk_output["response"]["action"] or "SAFE" in risk_output["response"]["action"]

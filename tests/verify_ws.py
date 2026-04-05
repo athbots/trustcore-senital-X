@@ -5,7 +5,7 @@ import sys
 async def test_ws_auth():
     uri_valid = "ws://localhost:8000/ws/feed?api_key=trustcore-super-secret-key-2026"
     uri_invalid = "ws://localhost:8000/ws/feed?api_key=wrong-key"
-    
+
     print("Testing INVALID key...")
     try:
         async with websockets.connect(uri_invalid) as websocket:

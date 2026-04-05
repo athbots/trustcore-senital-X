@@ -9,11 +9,11 @@ class TestEventPipeline(unittest.TestCase):
         self.pipeline = EventPipeline()
         self.anomaly = AnomalyEngine()
         self.trust = TrustEngine()
-        
+
         # Register real handlers (must be async)
         async def anomaly_handler(d): return self.anomaly.observe(d["cpu"], d["memory"], 0)
         async def trust_handler(d): return self.trust.calculate_score(0, 0, {"cpu": 10.0, "memory": 20.0}, d)
-        
+
         self.pipeline.register_handler(anomaly_handler)
         self.pipeline.register_handler(trust_handler)
 
@@ -22,7 +22,7 @@ class TestEventPipeline(unittest.TestCase):
             # Mock telemetry
             telemetry = {"cpu": 10.0, "memory": 20.0, "processes": []}
             result = await self.pipeline.process_cycle(telemetry)
-            
+
             self.assertIn("trust_score", result)
             self.assertIn("prediction", result)
             self.assertIn("timeline", result)

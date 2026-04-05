@@ -19,6 +19,6 @@ def log_audit_event(request_id: str, endpoint: str, ip: str, method: str, threat
         "action_taken": action,
         "processing_time_ms": round(response_time_ms, 2)
     }
-    
+
     with open(AUDIT_LOG_FILE, "a") as f:
         f.write(json.dumps(entry) + "\n")

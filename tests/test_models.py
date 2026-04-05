@@ -67,7 +67,7 @@ def test_risk_scoring_matrix():
     """Verify the risk engine integrates ML outcomes into a final threat score."""
     # Simulate a suspicious phishing email + suspicious network anomaly
     result = compute_risk(0.5, 0.45, {"source_ip": "10.0.0.1"})
-    
+
     assert "risk_score" in result
     assert "threat_level" in result
     assert "response" in result

@@ -1,4 +1,4 @@
-from typing import Dict, Any, List, Union, Optional
+from typing import Dict, Any, Optional
 import math
 from backend.infra.logger import get_logger
 
@@ -37,7 +37,8 @@ SAFE_FALLBACK = {
 def sanitize_float(val: Any, fallback: float = 0.0) -> float:
     """Ensure a value is a valid float, not NaN or Infinity."""
     try:
-        if val is None: return fallback
+        if val is None:
+            return fallback
         f = float(val)
         if math.isnan(f) or math.isinf(f):
             return fallback
@@ -51,7 +52,7 @@ def get_safe_response(error_context: str, error: Optional[Exception] = None) -> 
         logger.error(f"FALLBACK TRIGGERED [{error_context}]: {str(error)}")
     else:
         logger.warning(f"FALLBACK TRIGGERED [{error_context}]")
-    
+
     return SAFE_FALLBACK.copy()
 
 def standardize_response(data: Dict[str, Any]) -> Dict[str, Any]:

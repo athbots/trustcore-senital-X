@@ -13,7 +13,7 @@ class TrustEngine:
     """
     Enterprise AI Trust Engine with Predictive Analysis, Timeline, and Hardware Trust.
     """
-    
+
     def __init__(self, history_size: int = 20):
         self.base_score = 100.0
         self.history: deque[float] = deque(maxlen=history_size)
@@ -56,12 +56,12 @@ class TrustEngine:
         """Analyze score history to determine risk trend."""
         if len(self.history) < 3:
             return "STABLE"
-        
+
         history_list = list(self.history)
         mid = len(history_list) // 2
         avg_early = sum(history_list[:mid]) / mid
         avg_late = sum(history_list[mid:]) / (len(history_list) - mid)
-        
+
         diff = avg_late - avg_early
         if diff > 5.0:
             return "RECOVERING"
@@ -70,15 +70,15 @@ class TrustEngine:
         else:
             return "STABLE"
 
-    def calculate_score(self, 
-                        malicious_files: int, 
-                        suspicious_processes: int, 
+    def calculate_score(self,
+                        malicious_files: int,
+                        suspicious_processes: int,
                         os_metrics: Optional[Dict[str, float]] = None,
                         anomaly_data: Optional[Dict[str, Any]] = None,
                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         explanations = []
         deductions = 0.0
-        
+
         anomaly_score = 0.0
         anomaly_level = "SAFE"
         if anomaly_data:
@@ -87,7 +87,7 @@ class TrustEngine:
 
         # Sensitivity adjustment from learning engine
         sensitivity = self.learning_engine.get_sensitivity_multiplier()
-        
+
         # Deduction Logic
         if malicious_files > 0:
             mal_deduction = float(malicious_files * 25.0 * sensitivity)
@@ -100,7 +100,7 @@ class TrustEngine:
             deductions += proc_deduction
             explanations.append(f"Suspicious processes active (-{int(proc_deduction)})")
             self.add_to_timeline(f"PROCESS: {suspicious_processes} flagged", level="WARNING")
-            
+
         # 2. Anomaly Penalty (ML Signal)
         if anomaly_score > 25:
             deductions += anomaly_score
@@ -117,7 +117,7 @@ class TrustEngine:
             if os_metrics.get("memory_percent", 0.0) > 90.0:
                 deductions += 15.0
                 self.add_to_timeline("RESOURCE: Memory pressure critical")
-                
+
         # 4. Simulation Overrides
         if simulation_status and simulation_status.get("is_running"):
             scenario = simulation_status.get("active_scenario")
@@ -133,7 +133,7 @@ class TrustEngine:
                 deductions += deduc
                 explanations.append(msg)
                 self.add_to_timeline(f"SIMULATION: {scenario.upper()}")
-                
+
         # 5. Preliminary Score & Trend
         inter_score = max(0.0, min(100.0, float(self.base_score - deductions)))
         self.history.append(inter_score)
@@ -156,9 +156,9 @@ class TrustEngine:
             explanations.append("ACTIVE DEFENSE MODE: Enhancing security sensitivity")
             if action != "NO_ACTION":
                 self.add_to_timeline(f"DEFENSE: Action={action}, Attack={attack_type}")
-            
+
         final_score = max(0.0, min(100.0, float(self.base_score - deductions)))
-        
+
         # 9. Decision Logic (Synchronized with Defense Engine)
         if action == "SYSTEM_LOCKDOWN":
             decision = "BLOCK"
@@ -198,7 +198,7 @@ class TrustEngine:
         """Synthesizes a commanding, enterprise-grade explanation from raw signals."""
         if not explanations or score >= 90:
             return "System operating within normal parameters. All telemetry signals verified as safe."
-        
+
         main_reasons = ", ".join(explanations[:2])
         if decision == "BLOCK":
             return f"CRITICAL: {main_reasons} triggered the automated defense threshold, resulting in immediate infrastructure lockdown."

@@ -88,11 +88,11 @@ class DetectionResult(BaseModel):
     confidence: float
     reason: str
     signals: List[str]
-    
+
     explanation: dict  # Alternatively use ExplainabilityProfile
     attack_chain: dict # Alternatively use AttackChain
     entity_profile: dict # Alternatively use EntityProfile
-    
+
     phishing: dict
     anomaly: dict
     risk: dict

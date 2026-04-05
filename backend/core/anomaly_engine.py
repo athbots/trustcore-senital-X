@@ -1,4 +1,3 @@
-import time
 from collections import deque
 from typing import Dict, List, Any
 
@@ -23,7 +22,7 @@ class AnomalyEngine:
         """
         score = 0.0
         details = []
-        
+
         if len(self.history["cpu"]) > 0:
             avg_cpu = sum(self.history["cpu"]) / len(self.history["cpu"])
             avg_mem = sum(self.history["memory"]) / len(self.history["memory"])
@@ -35,13 +34,13 @@ class AnomalyEngine:
                 multiplier = 1.0 + (0.2 * list(self.previous_anomalies).count("cpu_spike"))
                 score += (base_deduc * multiplier)
                 details.append("cpu_spike")
-            
+
             if memory > avg_mem + 10:
                 base_deduc = 30.0
                 multiplier = 1.0 + (0.2 * list(self.previous_anomalies).count("memory_spike"))
                 score += (base_deduc * multiplier)
                 details.append("memory_spike")
-                
+
             if process_count > avg_proc + 5:
                 base_deduc = 30.0
                 multiplier = 1.0 + (0.2 * list(self.previous_anomalies).count("process_burst"))
@@ -56,7 +55,7 @@ class AnomalyEngine:
             self.previous_anomalies.append(d)
 
         final_score = min(max(score, 0.0), 100.0)
-        
+
         # 2. Classify Severity
         if final_score >= 80:
             level = "CRITICAL"
@@ -78,20 +77,20 @@ class AnomalyEngine:
     def get_explanations(self, anomaly_data: Dict[str, Any]) -> List[str]:
         """Generate smart, concise explanations matching the new mandate."""
         explanations = []
-        level = anomaly_data.get("level", "SAFE")
+        anomaly_data.get("level", "SAFE")
         anomalies = anomaly_data.get("anomalies", [])
-        
+
         mapping = {
             "cpu_spike": "Significant CPU usage surge detected",
             "memory_spike": "Unusual memory pressure anomaly",
             "process_burst": "Sudden process explosion detected"
         }
-        
+
         for a in anomalies:
             msg = mapping.get(a, "General anomaly detected")
             # If repeated, mark it as escalated
             if list(self.previous_anomalies).count(a) > 2:
                 msg += " (Recurrent Pattern - Severity Escalated)"
             explanations.append(msg)
-            
+
         return explanations

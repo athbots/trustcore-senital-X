@@ -4,11 +4,9 @@ TrustCore Sentinel X — FastAPI Application Entry Point
 Production-grade entry point with automatic port management and
 standardized module resolution.
 """
-import sys
 import os
 import socket
 import time
-import secrets
 from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI, Request, status
@@ -17,17 +15,15 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
-# Ensure the backend directory is in the path for clean imports
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-if BASE_DIR not in sys.path:
-    sys.path.insert(0, BASE_DIR)
-
 from backend.api.routes.analyze import router as analyze_router
 from backend.api.routes.simulate import router as simulate_router
 from backend.api.routes.status import router as status_router
 from backend.api.routes.system import router as system_router
 from backend.infra.logger import get_logger
 from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+
+# Execution is handled as module from the root directory via python -m backend.main
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 logger = get_logger("main")
 
@@ -103,7 +99,7 @@ app = FastAPI(
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     # Log the full error to stdout for debugging
     print(f"VALIDATION ERROR: {exc.errors()}")
-    
+
     return JSONResponse(
         status_code=status.HTTP_400_BAD_REQUEST,
         content={

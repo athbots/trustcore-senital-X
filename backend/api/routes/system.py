@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException
 from backend.core.scanner import SystemScanner
 from backend.core.heuristics import HeuristicsEngine
 from backend.core.process_monitor import ProcessMonitor
@@ -14,11 +14,7 @@ from backend.core.node_registry import node_registry
 from backend.schemas.system import StandardizedResponse, NodeRegistrationRequest, ScanRequest
 from backend.api.utils import get_safe_response, standardize_response
 from backend.infra.config import SENTINEL_ROLE
-from backend.core.node_info import get_node_id, get_local_info
-from typing import List, Dict, Any, Optional
-import os
-import psutil
-import time
+from backend.core.node_info import get_node_id
 
 router = APIRouter()
 
@@ -52,24 +48,24 @@ async def run_system_scan(request: ScanRequest):
         simulator = cores['simulator']
 
         trust_engine.add_to_timeline(f"SCAN_STARTED: Analyzing {request.path}", level="INFO")
-        
+
         # Perform the actual scan
         scan_results = scanner.scan()
         malicious_count = len([f for f in scan_results if f.get('hash') == "MALICIOUS" or f.get('is_hidden')]) # Simplified malicious detection
-        
+
         # Telemetry for score calculation
         os_metrics = proc_monitor.get_system_metrics()
         cpu = os_metrics.get("cpu_percent", 0.0)
         mem = os_metrics.get("memory_percent", 0.0)
         procs = proc_monitor.get_running_processes()
         suspicious_procs = [p for p in procs if p.get('risk_score', 0) >= 50]
-        
+
         anomaly_data = anomaly_engine.observe(cpu, mem, len(procs))
         sim_status = simulator.get_status()
-        
+
         # Calculate final score with scan results
         score_data = trust_engine.calculate_score(malicious_count, len(suspicious_procs), os_metrics, anomaly_data, sim_status)
-        
+
         trust_engine.add_to_timeline(f"SCAN_COMPLETE: Scanned {len(scan_results)} items. Found {malicious_count} threats.", level="SUCCESS" if malicious_count == 0 else "WARNING")
 
         return standardize_response({
@@ -141,11 +137,11 @@ async def get_system_status():
 
         os_metrics = proc_monitor.get_system_metrics()
         procs = proc_monitor.get_running_processes()
-        
+
         cpu = os_metrics.get("cpu_percent", 0.0)
         mem = os_metrics.get("memory_percent", 0.0)
         proc_count = len(procs)
-        
+
         # 1. Threat Intel Check
         for p in procs:
             if p.get('risk_score', 0) > 60:
@@ -156,27 +152,27 @@ async def get_system_status():
         # 2. Observe for anomalies
         anomaly_data = anomaly_engine.observe(cpu, mem, proc_count)
         suspicious_procs = [p for p in procs if p.get('risk_score', 0) >= 50]
-        
+
         # 2b. Global Node Simulation
-        node_telemetry = node_sim.get_global_telemetry()
+        node_sim.get_global_telemetry()
         network_status = node_sim.detect_cross_node_anomaly()
         trust_engine.node_status = network_status
         if network_status == "THREAT SPREAD DETECTED":
             trust_engine.add_to_timeline("NETWORK ANOMALY: Threat spread across nodes detected!", level="CRITICAL")
-        
+
         # 3. Simulation Status
         sim_status = simulator.get_status()
-        
+
         # 4. Calculate Trust Score with Enterprise Logic
         score_data = trust_engine.calculate_score(0, len(suspicious_procs), os_metrics, anomaly_data, sim_status)
-        
+
         # 5. Autonomous Defense Execution
         action = score_data.get('action', 'NO_ACTION')
         if action != "NO_ACTION":
             trust_engine.add_to_timeline(f"DEFENSE SYSTEM: Initiating {action}", level="ACTION")
-            
-        defense_results = trust_engine.defense_engine.execute_mitigation(action, suspicious_procs)
-        
+
+        trust_engine.defense_engine.execute_mitigation(action, suspicious_procs)
+
         # 6. Global Node Data
         nr = cores['node_registry']
         active_nodes = nr.get_active_nodes()
@@ -208,15 +204,15 @@ async def get_processes():
 
         os_metrics = proc_monitor.get_system_metrics()
         all_procs = proc_monitor.get_running_processes()
-        
+
         cpu = os_metrics.get("cpu_percent", 0.0)
         mem = os_metrics.get("memory_percent", 0.0)
-        
+
         anomaly_data = anomaly_engine.observe(cpu, mem, len(all_procs))
         suspicious = [p for p in all_procs if p.get('risk_score', 0) >= 50]
-        
+
         score_data = trust_engine.calculate_score(0, len(suspicious), os_metrics, anomaly_data, simulator.get_status())
-        
+
         return standardize_response({
             **score_data,
             "cpu": cpu,
@@ -234,7 +230,7 @@ async def get_pipeline_status():
         cores = get_cores()
         bus = cores['event_bus']
         stats = bus.get_pipeline_stats()
-        
+
         return standardize_response({
             **stats,
             "status": "PIPELINE_ACTIVE" if stats['status'] == 'STREAMING' else "PIPELINE_IDLE"

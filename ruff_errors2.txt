@@ -1,0 +1,2824 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\api\routes\analyze.py:1:1
+  |
+1 | / from fastapi import APIRouter, Depends, Request
+2 | | from backend.domain.entities.core import ThreatEvent
+3 | | from backend.infra.security import verify_api_key, rate_limit
+4 | | from backend.api.utils import get_safe_response, standardize_response
+5 | | import time
+6 | | import uuid
+7 | | from datetime import datetime, timezone
+  | |_______________________________________^
+8 |
+9 |   router = APIRouter()
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\api\routes\analyze.py:26:9
+   |
+25 |       try:
+26 | /         from backend.services.analysis_service import run_full_analysis
+27 | |         import backend.state as state
+   | |_____________________________________^
+28 |
+29 |           # Input Guard
+   |
+help: Organize imports
+
+UP017 [*] Use `datetime.UTC` alias
+  --> backend\api\routes\analyze.py:42:44
+   |
+40 |         result["request_id"] = request_id
+41 |         result["processing_time_ms"] = round(process_time_ms, 2)
+42 |         result["timestamp"] = datetime.now(timezone.utc).isoformat()
+   |                                            ^^^^^^^^^^^^
+43 |         
+44 |         state.last_result = result
+   |
+help: Convert to `datetime.UTC` alias
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\api\routes\simulate.py:1:1
+  |
+1 | / from fastapi import APIRouter
+2 | | from backend.core.attack_simulator import AttackSimulator
+3 | | from backend.core.process_monitor import ProcessMonitor
+4 | | from backend.api.utils import get_safe_response, standardize_response
+5 | | from backend.schemas.simulate import AttackSimulationRequest
+  | |____________________________________________________________^
+6 |
+7 |   router = APIRouter()
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\api\routes\status.py:1:1
+  |
+1 | / import time
+2 | | from fastapi import APIRouter, Depends
+3 | | from backend.infra.security import verify_api_key, rate_limit
+4 | | from backend.api.utils import get_safe_response, standardize_response
+  | |_____________________________________________________________________^
+5 |
+6 |   router = APIRouter()
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\api\routes\system.py:1:1
+   |
+ 1 | / from fastapi import APIRouter, HTTPException
+ 2 | | from backend.core.scanner import SystemScanner
+ 3 | | from backend.core.heuristics import HeuristicsEngine
+ 4 | | from backend.core.process_monitor import ProcessMonitor
+ 5 | | from backend.core.quarantine import QuarantineManager
+ 6 | | from backend.core.trust_engine import TrustEngine
+ 7 | | from backend.core.anomaly_engine import AnomalyEngine
+ 8 | | from backend.core.attack_simulator import AttackSimulator
+ 9 | | from backend.core.threat_intel import ThreatIntelligence
+10 | | from backend.core.node_simulator import NodeSimulator
+11 | | from backend.core.event_pipeline import EventPipeline
+12 | | from backend.core.event_bus import event_bus
+13 | | from backend.core.node_registry import node_registry
+14 | | from backend.schemas.system import StandardizedResponse, NodeRegistrationRequest, ScanRequest
+15 | | from backend.api.utils import get_safe_response, standardize_response
+16 | | from backend.infra.config import SENTINEL_ROLE
+17 | | from backend.core.node_info import get_node_id
+   | |______________________________________________^
+18 |
+19 |   router = APIRouter()
+   |
+help: Organize imports
+
+B904 Within an `except` clause, raise exceptions with `raise ... from err` or `raise ... from None` to distinguish them from errors in exception handling
+  --> backend\api\routes\system.py:94:9
+   |
+92 |         return {"status": "success", "node_id": node_id}
+93 |     except ValueError as ve:
+94 |         raise HTTPException(status_code=403, detail=str(ve))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+95 |     except Exception as e:
+96 |         return get_safe_response("/register_node", e)
+   |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\api\utils.py:1:1
+  |
+1 | from typing import Dict, Any, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | import math
+3 | from backend.infra.logger import get_logger
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\api\utils.py:1:1
+  |
+1 | / from typing import Dict, Any, Optional
+2 | | import math
+3 | | from backend.infra.logger import get_logger
+  | |___________________________________________^
+4 |
+5 |   logger = get_logger("api_utils")
+  |
+help: Organize imports
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\api\utils.py:49:50
+   |
+47 |         return fallback
+48 |
+49 | def get_safe_response(error_context: str, error: Optional[Exception] = None) -> Dict[str, Any]:
+   |                                                  ^^^^^^^^^^^^^^^^^^^
+50 |     """Returns a standardized fallback JSON and logs the error."""
+51 |     if error:
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\api\utils.py:49:81
+   |
+47 |         return fallback
+48 |
+49 | def get_safe_response(error_context: str, error: Optional[Exception] = None) -> Dict[str, Any]:
+   |                                                                                 ^^^^
+50 |     """Returns a standardized fallback JSON and logs the error."""
+51 |     if error:
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\api\utils.py:58:32
+   |
+56 |     return SAFE_FALLBACK.copy()
+57 |
+58 | def standardize_response(data: Dict[str, Any]) -> Dict[str, Any]:
+   |                                ^^^^
+59 |     """
+60 |     Ensures the response dictionary contains all mandatory fields 
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\api\utils.py:58:51
+   |
+56 |     return SAFE_FALLBACK.copy()
+57 |
+58 | def standardize_response(data: Dict[str, Any]) -> Dict[str, Any]:
+   |                                                   ^^^^
+59 |     """
+60 |     Ensures the response dictionary contains all mandatory fields 
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\anomaly_engine.py:1:1
+  |
+1 | / from collections import deque
+2 | | from typing import Dict, List, Any
+  | |__________________________________^
+3 |
+4 |   class AnomalyEngine:
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\anomaly_engine.py:2:1
+  |
+1 | from collections import deque
+2 | from typing import Dict, List, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class AnomalyEngine:
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\anomaly_engine.py:2:1
+  |
+1 | from collections import deque
+2 | from typing import Dict, List, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class AnomalyEngine:
+  |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\anomaly_engine.py:18:73
+   |
+16 |         self.previous_anomalies = deque(maxlen=20) # Trust Memory
+17 |
+18 |     def observe(self, cpu: float, memory: float, process_count: int) -> Dict[str, Any]:
+   |                                                                         ^^^^
+19 |         """
+20 |         Add a new sample and return detailed anomaly data.
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\anomaly_engine.py:77:46
+   |
+75 |         }
+76 |
+77 |     def get_explanations(self, anomaly_data: Dict[str, Any]) -> List[str]:
+   |                                              ^^^^
+78 |         """Generate smart, concise explanations matching the new mandate."""
+79 |         explanations = []
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\anomaly_engine.py:77:65
+   |
+75 |         }
+76 |
+77 |     def get_explanations(self, anomaly_data: Dict[str, Any]) -> List[str]:
+   |                                                                 ^^^^
+78 |         """Generate smart, concise explanations matching the new mandate."""
+79 |         explanations = []
+   |
+help: Replace with `list`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\attack_simulator.py:1:1
+  |
+1 | / import threading
+2 | | import time
+3 | | import os
+4 | | import shutil
+5 | | import tempfile
+6 | | import uuid
+7 | | from typing import Dict, Any, List, Optional
+  | |____________________________________________^
+8 |   try:
+9 |       from backend.infra.logger import get_logger
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\attack_simulator.py:7:1
+  |
+5 | import tempfile
+6 | import uuid
+7 | from typing import Dict, Any, List, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | try:
+9 |     from backend.infra.logger import get_logger
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\attack_simulator.py:7:1
+  |
+5 | import tempfile
+6 | import uuid
+7 | from typing import Dict, Any, List, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | try:
+9 |     from backend.infra.logger import get_logger
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\core\attack_simulator.py:9:5
+   |
+ 7 |   from typing import Dict, Any, List, Optional
+ 8 |   try:
+ 9 | /     from backend.infra.logger import get_logger
+10 | |     from backend.core.event_bus import event_bus
+   | |________________________________________________^
+11 |   except ImportError:
+12 |       from backend.infra.logger import get_logger
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\core\attack_simulator.py:12:5
+   |
+10 |       from backend.core.event_bus import event_bus
+11 |   except ImportError:
+12 | /     from backend.infra.logger import get_logger
+13 | |     from backend.core.event_bus import event_bus
+   | |________________________________________________^
+14 |
+15 |   logger = get_logger("attack_simulator")
+   |
+help: Organize imports
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+  --> backend\core\attack_simulator.py:28:38
+   |
+26 |         with cls._lock:
+27 |             if cls._instance is None:
+28 |                 cls._instance = super(AttackSimulator, cls).__new__(cls)
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^
+29 |                 cls._instance._initialized = False
+30 |         return cls._instance
+   |
+help: Remove `super()` parameters
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\attack_simulator.py:35:31
+   |
+33 |         if self._initialized:
+34 |             return
+35 |         self.active_scenario: Optional[str] = None
+   |                               ^^^^^^^^^^^^^
+36 |         self.start_time: float = 0
+37 |         self.duration: int = 10
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\attack_simulator.py:39:23
+   |
+37 |         self.duration: int = 10
+38 |         self.stop_event = threading.Event()
+39 |         self.threads: List[threading.Thread] = []
+   |                       ^^^^
+40 |         self.memory_blocks: List[Any] = []
+41 |         self.temp_dir: Optional[str] = None
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\attack_simulator.py:40:29
+   |
+38 |         self.stop_event = threading.Event()
+39 |         self.threads: List[threading.Thread] = []
+40 |         self.memory_blocks: List[Any] = []
+   |                             ^^^^
+41 |         self.temp_dir: Optional[str] = None
+42 |         self.simulated_signals: Dict[str, Any] = {}
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\attack_simulator.py:41:24
+   |
+39 |         self.threads: List[threading.Thread] = []
+40 |         self.memory_blocks: List[Any] = []
+41 |         self.temp_dir: Optional[str] = None
+   |                        ^^^^^^^^^^^^^
+42 |         self.simulated_signals: Dict[str, Any] = {}
+43 |         self._initialized = True
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\attack_simulator.py:42:33
+   |
+40 |         self.memory_blocks: List[Any] = []
+41 |         self.temp_dir: Optional[str] = None
+42 |         self.simulated_signals: Dict[str, Any] = {}
+   |                                 ^^^^
+43 |         self._initialized = True
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\attack_simulator.py:45:68
+   |
+43 |         self._initialized = True
+44 |
+45 |     def start_scenario(self, scenario: str, duration: int = 10) -> Dict[str, Any]:
+   |                                                                    ^^^^
+46 |         with self._lock:
+47 |             if self.active_scenario:
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\attack_simulator.py:87:29
+   |
+85 |             }
+86 |
+87 |     def get_status(self) -> Dict[str, Any]:
+   |                             ^^^^
+88 |         elapsed = time.time() - self.start_time if self.active_scenario else 0
+89 |         remaining = max(0, self.duration - elapsed) if self.active_scenario else 0
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\defense_engine.py:1:1
+  |
+1 | / import psutil
+2 | | import time
+3 | | from typing import List, Dict, Any
+4 | | from infra.logger import get_logger
+5 | | from backend.core.event_bus import event_bus
+  | |____________________________________________^
+6 |
+7 |   logger = get_logger("core.defense")
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\defense_engine.py:3:1
+  |
+1 | import psutil
+2 | import time
+3 | from typing import List, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | from infra.logger import get_logger
+5 | from backend.core.event_bus import event_bus
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\defense_engine.py:3:1
+  |
+1 | import psutil
+2 | import time
+3 | from typing import List, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | from infra.logger import get_logger
+5 | from backend.core.event_bus import event_bus
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\defense_engine.py:27:30
+   |
+25 |         self.last_action = "NO_ACTION"
+26 |         self.defense_mode = False
+27 |         self.action_history: List[Dict[str, Any]] = []
+   |                              ^^^^
+28 |         self.signature_memory: Dict[str, int] = {} # Maps pattern_id -> frequency
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\defense_engine.py:27:35
+   |
+25 |         self.last_action = "NO_ACTION"
+26 |         self.defense_mode = False
+27 |         self.action_history: List[Dict[str, Any]] = []
+   |                                   ^^^^
+28 |         self.signature_memory: Dict[str, int] = {} # Maps pattern_id -> frequency
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\defense_engine.py:28:32
+   |
+26 |         self.defense_mode = False
+27 |         self.action_history: List[Dict[str, Any]] = []
+28 |         self.signature_memory: Dict[str, int] = {} # Maps pattern_id -> frequency
+   |                                ^^^^
+29 |
+30 |     def classify_attack(self, trust_score: float, anomaly_level: str, suspicious_count: int) -> str:
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\defense_engine.py:40:99
+   |
+38 |         return "NONE"
+39 |
+40 |     def decide_action(self, trust_score: float, anomaly_level: str, suspicious_count: int = 0) -> Dict[str, Any]:
+   |                                                                                                   ^^^^
+41 |         """
+42 |         Determines the appropriate defensive response and classifies the threat.
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\defense_engine.py:70:69
+   |
+68 |         }
+69 |
+70 |     def execute_mitigation(self, action: str, suspicious_processes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+   |                                                                     ^^^^
+71 |         """
+72 |         Executes the determined action safely.
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\defense_engine.py:70:74
+   |
+68 |         }
+69 |
+70 |     def execute_mitigation(self, action: str, suspicious_processes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+   |                                                                          ^^^^
+71 |         """
+72 |         Executes the determined action safely.
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\defense_engine.py:70:94
+   |
+68 |         }
+69 |
+70 |     def execute_mitigation(self, action: str, suspicious_processes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+   |                                                                                              ^^^^
+71 |         """
+72 |         Executes the determined action safely.
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\defense_engine.py:70:99
+   |
+68 |         }
+69 |
+70 |     def execute_mitigation(self, action: str, suspicious_processes: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+   |                                                                                                   ^^^^
+71 |         """
+72 |         Executes the determined action safely.
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\event_bus.py:1:1
+  |
+1 | / import time
+2 | | import random
+3 | | from typing import Dict, Any
+4 | | from backend.infra.logger import get_logger
+  | |___________________________________________^
+5 |
+6 |   logger = get_logger("event_bus")
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\event_bus.py:3:1
+  |
+1 | import time
+2 | import random
+3 | from typing import Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | from backend.infra.logger import get_logger
+  |
+
+UP008 [*] Use `super()` instead of `super(__class__, self)`
+  --> backend\core\event_bus.py:17:34
+   |
+15 |     def __new__(cls):
+16 |         if cls._instance is None:
+17 |             cls._instance = super(EventBus, cls).__new__(cls)
+   |                                  ^^^^^^^^^^^^^^^
+18 |             cls._instance._initialized = False
+19 |         return cls._instance
+   |
+help: Remove `super()` parameters
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\event_bus.py:42:37
+   |
+40 |         logger.debug(f"Event published to {topic}: {str(data)[:50]}...")
+41 |
+42 |     def get_pipeline_stats(self) -> Dict[str, Any]:
+   |                                     ^^^^
+43 |         """Generate real-time pipeline metrics."""
+44 |         # Calculate dynamic events/sec
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\event_pipeline.py:1:1
+  |
+1 | / import asyncio
+2 | | from typing import Dict, Any, Callable, List
+3 | | from infra.logger import get_logger
+  | |___________________________________^
+4 |
+5 |   logger = get_logger("core.pipeline")
+  |
+help: Organize imports
+
+UP035 [*] Import from `collections.abc` instead: `Callable`
+ --> backend\core\event_pipeline.py:2:1
+  |
+1 | import asyncio
+2 | from typing import Dict, Any, Callable, List
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | from infra.logger import get_logger
+  |
+help: Import from `collections.abc`
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\event_pipeline.py:2:1
+  |
+1 | import asyncio
+2 | from typing import Dict, Any, Callable, List
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | from infra.logger import get_logger
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\event_pipeline.py:2:1
+  |
+1 | import asyncio
+2 | from typing import Dict, Any, Callable, List
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | from infra.logger import get_logger
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\event_pipeline.py:16:25
+   |
+14 |         self.queue = asyncio.Queue()
+15 |         self.is_running = False
+16 |         self._handlers: List[Callable] = []
+   |                         ^^^^
+17 |
+18 |     def register_handler(self, handler: Callable):
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\event_pipeline.py:22:46
+   |
+20 |         self._handlers.append(handler)
+21 |
+22 |     async def process_cycle(self, telemetry: Dict[str, Any]) -> Dict[str, Any]:
+   |                                              ^^^^
+23 |         """Synchronously process a telemetry cycle (useful for tests and real-time triggers)."""
+24 |         context = telemetry
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\event_pipeline.py:22:65
+   |
+20 |         self._handlers.append(handler)
+21 |
+22 |     async def process_cycle(self, telemetry: Dict[str, Any]) -> Dict[str, Any]:
+   |                                                                 ^^^^
+23 |         """Synchronously process a telemetry cycle (useful for tests and real-time triggers)."""
+24 |         context = telemetry
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\event_pipeline.py:29:55
+   |
+27 |         return context
+28 |
+29 |     async def push_event(self, event_type: str, data: Dict[str, Any]):
+   |                                                       ^^^^
+30 |         """Push a telemetry event into the pipeline."""
+31 |         await self.queue.put({"type": event_type, "data": data, "timestamp": asyncio.get_event_loop().time()})
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\exceptions.py:8:1
+  |
+6 |   """
+7 |
+8 | / from fastapi import FastAPI, Request
+9 | | from fastapi.responses import JSONResponse
+  | |__________________________________________^
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\heuristics.py:1:1
+  |
+1 | / import math
+2 | | from typing import Dict, Any
+  | |____________________________^
+3 |
+4 |   class HeuristicsEngine:
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\heuristics.py:2:1
+  |
+1 | import math
+2 | from typing import Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class HeuristicsEngine:
+  |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\heuristics.py:37:43
+   |
+35 |             return 0.0
+36 |
+37 |     def analyze_file(self, file_metadata: Dict[str, Any]) -> Dict[str, Any]:
+   |                                           ^^^^
+38 |         """Grade a file based on its metadata and content."""
+39 |         risk_score = 0
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\heuristics.py:37:62
+   |
+35 |             return 0.0
+36 |
+37 |     def analyze_file(self, file_metadata: Dict[str, Any]) -> Dict[str, Any]:
+   |                                                              ^^^^
+38 |         """Grade a file based on its metadata and content."""
+39 |         risk_score = 0
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\learning_engine.py:1:1
+  |
+1 | / import time
+2 | | from typing import Dict, Any, List
+  | |__________________________________^
+3 |
+4 |   class SelfLearningEngine:
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\learning_engine.py:2:1
+  |
+1 | import time
+2 | from typing import Dict, Any, List
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class SelfLearningEngine:
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\learning_engine.py:2:1
+  |
+1 | import time
+2 | from typing import Dict, Any, List
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class SelfLearningEngine:
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\learning_engine.py:14:23
+   |
+12 |         self.threshold_adjustments = 0
+13 |         self.base_sensitivity = 1.0 # Multiplier for deductions
+14 |         self.history: List[Dict[str, Any]] = []
+   |                       ^^^^
+15 |
+16 |     def report_false_positive(self, attack_type: str, action: str):
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\learning_engine.py:14:28
+   |
+12 |         self.threshold_adjustments = 0
+13 |         self.base_sensitivity = 1.0 # Multiplier for deductions
+14 |         self.history: List[Dict[str, Any]] = []
+   |                            ^^^^
+15 |
+16 |     def report_false_positive(self, attack_type: str, action: str):
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\node_info.py:1:1
+  |
+1 | / import socket
+2 | | import hashlib
+3 | | import platform
+4 | | import uuid
+  | |___________^
+5 |
+6 |   def get_node_id() -> str:
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\node_registry.py:1:1
+  |
+1 | / import time
+2 | | import secrets
+3 | | from typing import Dict, List, Any
+  | |__________________________________^
+4 |
+5 |   class NodeRegistry:
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\node_registry.py:3:1
+  |
+1 | import time
+2 | import secrets
+3 | from typing import Dict, List, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | class NodeRegistry:
+  |
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\node_registry.py:3:1
+  |
+1 | import time
+2 | import secrets
+3 | from typing import Dict, List, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | class NodeRegistry:
+  |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\node_registry.py:11:22
+   |
+ 9 |     """
+10 |     def __init__(self, stale_timeout_seconds: int = 10):
+11 |         self._nodes: Dict[str, Dict[str, Any]] = {}
+   |                      ^^^^
+12 |         self._stale_timeout = stale_timeout_seconds
+13 |         self._join_token = self._generate_new_token()
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\node_registry.py:11:32
+   |
+ 9 |     """
+10 |     def __init__(self, stale_timeout_seconds: int = 10):
+11 |         self._nodes: Dict[str, Dict[str, Any]] = {}
+   |                                ^^^^
+12 |         self._stale_timeout = stale_timeout_seconds
+13 |         self._join_token = self._generate_new_token()
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\node_registry.py:28:49
+   |
+26 |         return self._join_token
+27 |
+28 |     def register_node(self, node_id: str, data: Dict[str, Any]) -> str:
+   |                                                 ^^^^
+29 |         """Register or update a node if the token matches."""
+30 |         token = data.get("token")
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\node_registry.py:42:35
+   |
+40 |         return node_id
+41 |
+42 |     def get_active_nodes(self) -> List[Dict[str, Any]]:
+   |                                   ^^^^
+43 |         """Return all nodes that haven't timed out (10s threshold)."""
+44 |         self._cleanup_stale_nodes()
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\node_registry.py:42:40
+   |
+40 |         return node_id
+41 |
+42 |     def get_active_nodes(self) -> List[Dict[str, Any]]:
+   |                                        ^^^^
+43 |         """Return all nodes that haven't timed out (10s threshold)."""
+44 |         self._cleanup_stale_nodes()
+   |
+help: Replace with `dict`
+
+SIM105 Use `contextlib.suppress(KeyError)` instead of `try`-`except`-`pass`
+  --> backend\core\node_registry.py:55:13
+   |
+53 |           ]
+54 |           for nid in stale_ids:
+55 | /             try:
+56 | |                 del self._nodes[nid]
+57 | |             except KeyError:
+58 | |                 pass
+   | |____________________^
+59 |
+60 |   # Global singleton instance (Brain)
+   |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(KeyError): ...`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\node_simulator.py:1:1
+  |
+1 | / import random
+2 | | from typing import Dict, Any
+  | |____________________________^
+3 |
+4 |   class NodeSimulator:
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\node_simulator.py:2:1
+  |
+1 | import random
+2 | from typing import Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class NodeSimulator:
+  |
+
+UP018 [*] Unnecessary `float` call (rewrite as a literal)
+  --> backend\core\node_simulator.py:12:43
+   |
+10 |     def __init__(self):
+11 |         self.nodes = ["node_1", "node_2", "node_3"]
+12 |         self.node_states = {node: {"cpu": float(10.0), "memory": float(20.0), "risk": "SAFE"} for node in self.nodes}
+   |                                           ^^^^^^^^^^^
+13 |
+14 |     def get_global_telemetry(self) -> Dict[str, Any]:
+   |
+help: Replace with float literal
+
+UP018 [*] Unnecessary `float` call (rewrite as a literal)
+  --> backend\core\node_simulator.py:12:66
+   |
+10 |     def __init__(self):
+11 |         self.nodes = ["node_1", "node_2", "node_3"]
+12 |         self.node_states = {node: {"cpu": float(10.0), "memory": float(20.0), "risk": "SAFE"} for node in self.nodes}
+   |                                                                  ^^^^^^^^^^^
+13 |
+14 |     def get_global_telemetry(self) -> Dict[str, Any]:
+   |
+help: Replace with float literal
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\node_simulator.py:14:39
+   |
+12 |         self.node_states = {node: {"cpu": float(10.0), "memory": float(20.0), "risk": "SAFE"} for node in self.nodes}
+13 |
+14 |     def get_global_telemetry(self) -> Dict[str, Any]:
+   |                                       ^^^^
+15 |         """Returns telemetry for all nodes."""
+16 |         for node in self.nodes:
+   |
+help: Replace with `dict`
+
+B007 Loop control variable `node` not used within loop body
+  --> backend\core\node_simulator.py:26:13
+   |
+24 |         """Detects if threats are spreading across multiple nodes."""
+25 |         high_risk_count = 0
+26 |         for node, data in self.node_states.items():
+   |             ^^^^
+27 |             if data["cpu"] > 70.0 or data["risk"] != "SAFE":
+28 |                 high_risk_count += 1
+   |
+help: Rename unused `node` to `_node`
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\core\node_sync.py:1:1
+   |
+ 1 | / import time
+ 2 | | import threading
+ 3 | | import requests
+ 4 | | import logging
+ 5 | | from backend.infra.config import SENTINEL_ROLE, ADMIN_URL, JOIN_TOKEN
+ 6 | | from backend.core.node_info import get_local_info
+ 7 | | from backend.core.process_monitor import ProcessMonitor
+ 8 | | from backend.core.trust_engine import TrustEngine
+   | |_________________________________________________^
+ 9 |
+10 |   logger = logging.getLogger("node_sync")
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\predictive_engine.py:1:1
+  |
+1 | from collections import deque
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 |
+3 | class PredictiveEngine:
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\process_monitor.py:1:1
+  |
+1 | / import psutil
+2 | | import os
+3 | | import time
+4 | | from typing import List, Dict, Any
+  | |__________________________________^
+5 |
+6 |   class ProcessMonitor:
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\process_monitor.py:4:1
+  |
+2 | import os
+3 | import time
+4 | from typing import List, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | class ProcessMonitor:
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\process_monitor.py:4:1
+  |
+2 | import os
+3 | import time
+4 | from typing import List, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | class ProcessMonitor:
+  |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\process_monitor.py:25:37
+   |
+23 |         self.last_capture_time = time.time()
+24 |
+25 |     def get_system_metrics(self) -> Dict[str, float]:
+   |                                     ^^^^
+26 |         """Fetch high-level OS metrics (CPU, Memory, Disk, Net)."""
+27 |         metrics = {
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\process_monitor.py:61:40
+   |
+59 |         return metrics
+60 |
+61 |     def get_running_processes(self) -> List[Dict[str, Any]]:
+   |                                        ^^^^
+62 |         """List all processes with risk metadata, including simulated ones."""
+63 |         processes = []
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\process_monitor.py:61:45
+   |
+59 |         return metrics
+60 |
+61 |     def get_running_processes(self) -> List[Dict[str, Any]]:
+   |                                             ^^^^
+62 |         """List all processes with risk metadata, including simulated ones."""
+63 |         processes = []
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\quarantine.py:1:1
+  |
+1 | / import os
+2 | | import shutil
+3 | | import json
+4 | | import time
+5 | | from typing import Dict, Any
+  | |____________________________^
+6 |
+7 |   class QuarantineManager:
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\quarantine.py:5:1
+  |
+3 | import json
+4 | import time
+5 | from typing import Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | class QuarantineManager:
+  |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\quarantine.py:28:63
+   |
+26 |                 self.log_path = os.path.join(self.quarantine_dir, "quarantine_log.json")
+27 |
+28 |     def quarantine_file(self, file_path: str, reason: str) -> Dict[str, Any]:
+   |                                                               ^^^^
+29 |         """Move file to quarantine and log the action."""
+30 |         if not os.path.exists(file_path):
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\quarantine.py:58:34
+   |
+56 |             return {"status": "error", "message": str(e)}
+57 |
+58 |     def _update_log(self, entry: Dict[str, Any]):
+   |                                  ^^^^
+59 |         log_data = []
+60 |         if os.path.exists(self.log_path):
+   |
+help: Replace with `dict`
+
+UP015 [*] Unnecessary mode argument
+  --> backend\core\quarantine.py:62:42
+   |
+60 |         if os.path.exists(self.log_path):
+61 |             try:
+62 |                 with open(self.log_path, "r") as f:
+   |                                          ^^^
+63 |                     log_data = json.load(f)
+64 |             except Exception:
+   |
+help: Remove mode argument
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\scanner.py:1:1
+  |
+1 | / import os
+2 | | import hashlib
+3 | | import time
+4 | | from typing import List, Dict, Any
+  | |__________________________________^
+5 |
+6 |   class SystemScanner:
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\scanner.py:4:1
+  |
+2 | import hashlib
+3 | import time
+4 | from typing import List, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | class SystemScanner:
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\scanner.py:4:1
+  |
+2 | import hashlib
+3 | import time
+4 | from typing import List, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | class SystemScanner:
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\scanner.py:55:23
+   |
+53 |             return False
+54 |
+55 |     def scan(self) -> List[Dict[str, Any]]:
+   |                       ^^^^
+56 |         """Perform the optimized recursive scan."""
+57 |         results = []
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\scanner.py:55:28
+   |
+53 |             return False
+54 |
+55 |     def scan(self) -> List[Dict[str, Any]]:
+   |                            ^^^^
+56 |         """Perform the optimized recursive scan."""
+57 |         results = []
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\schemas.py:8:1
+  |
+6 |   """
+7 |
+8 | / from pydantic import BaseModel, Field
+9 | | from typing import List, Optional, Any
+  | |______________________________________^
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\schemas.py:9:1
+  |
+8 | from pydantic import BaseModel, Field
+9 | from typing import List, Optional, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\schemas.py:25:15
+   |
+23 |         examples=["Verify your PayPal account immediately or it will be suspended"],
+24 |     )
+25 |     features: List[float] = Field(
+   |               ^^^^
+26 |         default=[500.0, 10.0, 0.45, 60.0, 0],
+27 |         description=(
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\schemas.py:34:16
+   |
+32 |         max_length=5,
+33 |     )
+34 |     source_ip: Optional[str] = Field(
+   |                ^^^^^^^^^^^^^
+35 |         default=None,
+36 |         description="IPv4 source address of the event origin",
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\schemas.py:39:13
+   |
+37 |         examples=["203.0.113.45"],
+38 |     )
+39 |     target: Optional[str] = Field(
+   |             ^^^^^^^^^^^^^
+40 |         default=None,
+41 |         description="Target system or hostname",
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\schemas.py:44:17
+   |
+42 |         examples=["finance-gateway"],
+43 |     )
+44 |     event_type: Optional[str] = Field(
+   |                 ^^^^^^^^^^^^^
+45 |         default=None,
+46 |         description="Hint about the attack class (PHISHING, DDOS, PORT_SCAN, ...)",
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\schemas.py:74:17
+   |
+72 |     verdict:    str   # PHISHING | SUSPICIOUS | LEGITIMATE
+73 |     confidence: str   # LOW | MEDIUM | HIGH
+74 |     signals:    List[str]
+   |                 ^^^^
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\core\schemas.py:80:26
+   |
+78 |     score:               float
+79 |     verdict:             str   # NORMAL | SUSPICIOUS | ANOMALY
+80 |     anomalous_features:  List[str]
+   |                          ^^^^
+81 |     raw_if_score:        float
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> backend\core\schemas.py:141:21
+    |
+139 |     uptime_human:  str
+140 |     event_stats:   ActionStats
+141 |     recent_actions: List[Any]
+    |                     ^^^^
+    |
+help: Replace with `list`
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\threat_intel.py:1:1
+  |
+1 | from typing import Dict, Any, Set
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | import hashlib
+  |
+
+UP035 `typing.Set` is deprecated, use `set` instead
+ --> backend\core\threat_intel.py:1:1
+  |
+1 | from typing import Dict, Any, Set
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | import hashlib
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\core\threat_intel.py:1:1
+  |
+1 | / from typing import Dict, Any, Set
+2 | | import hashlib
+  | |______________^
+3 |
+4 |   class ThreatIntelligence:
+  |
+help: Organize imports
+
+UP006 [*] Use `set` instead of `Set` for type annotation
+  --> backend\core\threat_intel.py:12:35
+   |
+10 |     def __init__(self):
+11 |         # Simulated Reputation Database
+12 |         self.known_malicious_ips: Set[str] = {"192.168.1.100", "45.33.22.11", "103.21.244.0"}
+   |                                   ^^^
+13 |         self.known_malicious_hashes: Set[str] = {
+14 |             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", # Empty file hash (example)
+   |
+help: Replace with `set`
+
+UP006 [*] Use `set` instead of `Set` for type annotation
+  --> backend\core\threat_intel.py:13:38
+   |
+11 |         # Simulated Reputation Database
+12 |         self.known_malicious_ips: Set[str] = {"192.168.1.100", "45.33.22.11", "103.21.244.0"}
+13 |         self.known_malicious_hashes: Set[str] = {
+   |                                      ^^^
+14 |             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", # Empty file hash (example)
+15 |             "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8"  # "password" hash
+   |
+help: Replace with `set`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\threat_intel.py:27:64
+   |
+25 |         return any(p in process_name.lower() for p in ["miner", "backdoor", "exploit", "ransomware"])
+26 |
+27 |     def get_threat_report(self, process_name: str, ip: str) -> Dict[str, Any]:
+   |                                                                ^^^^
+28 |         """Generates a structured threat report for a finding."""
+29 |         if self.check_process(process_name):
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\threat_intel.py:35:42
+   |
+33 |         return {"status": "CLEAN"}
+34 |
+35 |     def check_identity(self, ip: str) -> Dict[str, Any]:
+   |                                          ^^^^
+36 |         """Cross-check IP reputation."""
+37 |         if self.check_ip(ip):
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\threat_intel.py:41:46
+   |
+39 |         return {"match": False}
+40 |
+41 |     def check_payload(self, content: str) -> Dict[str, Any]:
+   |                                              ^^^^
+42 |         """Cross-check file content or process command line."""
+43 |         content_hash = hashlib.sha256(content.encode()).hexdigest()
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\core\trust_engine.py:1:1
+   |
+ 1 | / import os
+ 2 | | import platform
+ 3 | | import hashlib
+ 4 | | import random
+ 5 | | from collections import deque
+ 6 | | from datetime import datetime
+ 7 | | from typing import List, Dict, Any, Optional
+ 8 | | from .defense_engine import DefenseEngine
+ 9 | | from .predictive_engine import PredictiveEngine
+10 | | from .learning_engine import SelfLearningEngine
+   | |_______________________________________________^
+11 |
+12 |   class TrustEngine:
+   |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\core\trust_engine.py:7:1
+  |
+5 | from collections import deque
+6 | from datetime import datetime
+7 | from typing import List, Dict, Any, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | from .defense_engine import DefenseEngine
+9 | from .predictive_engine import PredictiveEngine
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\core\trust_engine.py:7:1
+  |
+5 | from collections import deque
+6 | from datetime import datetime
+7 | from typing import List, Dict, Any, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+8 | from .defense_engine import DefenseEngine
+9 | from .predictive_engine import PredictiveEngine
+  |
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\trust_engine.py:76:37
+   |
+74 |                         malicious_files: int, 
+75 |                         suspicious_processes: int, 
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\trust_engine.py:76:46
+   |
+74 |                         malicious_files: int, 
+75 |                         suspicious_processes: int, 
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+   |                                              ^^^^
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+   |
+help: Replace with `dict`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\trust_engine.py:77:39
+   |
+75 |                         suspicious_processes: int, 
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+79 |         explanations = []
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\trust_engine.py:77:48
+   |
+75 |                         suspicious_processes: int, 
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+   |                                                ^^^^
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+79 |         explanations = []
+   |
+help: Replace with `dict`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\core\trust_engine.py:78:44
+   |
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+   |                                            ^^^^^^^^^^^^^^^^^^^^^^^^
+79 |         explanations = []
+80 |         deductions = 0.0
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\trust_engine.py:78:53
+   |
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+   |                                                     ^^^^
+79 |         explanations = []
+80 |         deductions = 0.0
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\core\trust_engine.py:78:80
+   |
+76 |                         os_metrics: Optional[Dict[str, float]] = None,
+77 |                         anomaly_data: Optional[Dict[str, Any]] = None,
+78 |                         simulation_status: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+   |                                                                                ^^^^
+79 |         explanations = []
+80 |         deductions = 0.0
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> backend\core\trust_engine.py:197:65
+    |
+195 |         }
+196 |
+197 |     def _generate_authoritative_explanation(self, explanations: List[str], score: float, decision: str) -> str:
+    |                                                                 ^^^^
+198 |         """Synthesizes a commanding, enterprise-grade explanation from raw signals."""
+199 |         if not explanations or score >= 90:
+    |
+help: Replace with `list`
+
+UP035 `typing.List` is deprecated, use `list` instead
+  --> backend\domain\entities\core.py:9:1
+   |
+ 7 | """
+ 8 |
+ 9 | from typing import List, Optional
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 | from pydantic import BaseModel, Field, field_validator
+11 | import re
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\domain\entities\core.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / from typing import List, Optional
+10 | | from pydantic import BaseModel, Field, field_validator
+11 | | import re
+   | |_________^
+12 |
+13 |   class ThreatEvent(BaseModel):
+   |
+help: Organize imports
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\domain\entities\core.py:28:15
+   |
+26 |         return sanitized
+27 |
+28 |     features: List[float] = Field(
+   |               ^^^^
+29 |         default=[500.0, 10.0, 0.45, 60.0, 0.0],
+30 |         min_length=1,
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\domain\entities\core.py:34:16
+   |
+32 |         description="Network telemetry vector: [bytes_per_sec, req_rate, entropy, duration, port_risk]",
+33 |     )
+34 |     source_ip: Optional[str] = Field(default=None, description="Source IPv4 address")
+   |                ^^^^^^^^^^^^^
+35 |     target: Optional[str]    = Field(default=None, description="Target host/system name")
+36 |     event_type: Optional[str]= Field(default=None, description="Attack class hint (DDOS, PHISHING, …)")
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\domain\entities\core.py:35:13
+   |
+33 |     )
+34 |     source_ip: Optional[str] = Field(default=None, description="Source IPv4 address")
+35 |     target: Optional[str]    = Field(default=None, description="Target host/system name")
+   |             ^^^^^^^^^^^^^
+36 |     event_type: Optional[str]= Field(default=None, description="Attack class hint (DDOS, PHISHING, …)")
+37 |     repeat_offender: bool    = Field(default=False, description="Source flagged in prior events")
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\domain\entities\core.py:36:17
+   |
+34 |     source_ip: Optional[str] = Field(default=None, description="Source IPv4 address")
+35 |     target: Optional[str]    = Field(default=None, description="Target host/system name")
+36 |     event_type: Optional[str]= Field(default=None, description="Attack class hint (DDOS, PHISHING, …)")
+   |                 ^^^^^^^^^^^^^
+37 |     repeat_offender: bool    = Field(default=False, description="Source flagged in prior events")
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\domain\entities\core.py:65:21
+   |
+63 |     """Correlated multi-stage attack sequence."""
+64 |     chain_detected: bool
+65 |     matched_chains: List[dict] = Field(default_factory=list)
+   |                     ^^^^
+66 |     stages_observed: int = 0
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\domain\entities\core.py:73:14
+   |
+71 |     narrative: str
+72 |     recommendation: str
+73 |     factors: List[dict] = Field(default_factory=list)
+   |              ^^^^
+74 |
+75 | class RiskScore(BaseModel):
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\domain\entities\core.py:84:17
+   |
+82 | class DetectionResult(BaseModel):
+83 |     """Unified system analysis output containing all layer results."""
+84 |     request_id: Optional[str] = None
+   |                 ^^^^^^^^^^^^^
+85 |     timestamp: str
+86 |     processing_time_ms: Optional[float] = None
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\domain\entities\core.py:86:25
+   |
+84 |     request_id: Optional[str] = None
+85 |     timestamp: str
+86 |     processing_time_ms: Optional[float] = None
+   |                         ^^^^^^^^^^^^^^^
+87 |     risk_score: int
+88 |     confidence: float
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\domain\entities\core.py:90:14
+   |
+88 |     confidence: float
+89 |     reason: str
+90 |     signals: List[str]
+   |              ^^^^
+91 |     
+92 |     explanation: dict  # Alternatively use ExplainabilityProfile
+   |
+help: Replace with `list`
+
+UP017 [*] Use `datetime.UTC` alias
+  --> backend\infra\audit_logger.py:12:35
+   |
+10 | def log_audit_event(request_id: str, endpoint: str, ip: str, method: str, threat_level: str, risk_score: int, action: str, response_ti…
+11 |     entry = {
+12 |         "timestamp": datetime.now(timezone.utc).isoformat(),
+   |                                   ^^^^^^^^^^^^
+13 |         "request_id": request_id,
+14 |         "client_ip": ip,
+   |
+help: Convert to `datetime.UTC` alias
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\infra\config.py:4:1
+  |
+2 |   TrustCore Sentinel X — Centralized Configuration
+3 |   """
+4 | / import os
+5 | | from dotenv import load_dotenv
+  | |______________________________^
+6 |
+7 |   load_dotenv()
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\infra\data_loaders.py:1:1
+  |
+1 | / import json
+2 | | import os
+3 | | from typing import List, Dict
+  | |_____________________________^
+4 |
+5 |   # Resolve absolute paths relative to project root
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\infra\data_loaders.py:3:1
+  |
+1 | import json
+2 | import os
+3 | from typing import List, Dict
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # Resolve absolute paths relative to project root
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\infra\data_loaders.py:3:1
+  |
+1 | import json
+2 | import os
+3 | from typing import List, Dict
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | # Resolve absolute paths relative to project root
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\infra\data_loaders.py:10:29
+   |
+ 8 | NETWORK_PATH = os.path.join(PROJECT_ROOT, "data", "network_dataset.json")
+ 9 |
+10 | def load_phishing_data() -> List[Dict]:
+   |                             ^^^^
+11 |     """
+12 |     Loads realistic email/message dataset for phishing classification.
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\infra\data_loaders.py:10:34
+   |
+ 8 | NETWORK_PATH = os.path.join(PROJECT_ROOT, "data", "network_dataset.json")
+ 9 |
+10 | def load_phishing_data() -> List[Dict]:
+   |                                  ^^^^
+11 |     """
+12 |     Loads realistic email/message dataset for phishing classification.
+   |
+help: Replace with `dict`
+
+UP015 [*] Unnecessary mode argument
+  --> backend\infra\data_loaders.py:16:34
+   |
+14 |     """
+15 |     try:
+16 |         with open(PHISHING_PATH, "r", encoding="utf-8") as f:
+   |                                  ^^^
+17 |             return json.load(f)
+18 |     except FileNotFoundError:
+   |
+help: Remove mode argument
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\infra\data_loaders.py:22:28
+   |
+20 |         return []
+21 |
+22 | def load_network_data() -> List[Dict]:
+   |                            ^^^^
+23 |     """
+24 |     Loads UNSW-NB15 style network dataset for anomaly detection.
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\infra\data_loaders.py:22:33
+   |
+20 |         return []
+21 |
+22 | def load_network_data() -> List[Dict]:
+   |                                 ^^^^
+23 |     """
+24 |     Loads UNSW-NB15 style network dataset for anomaly detection.
+   |
+help: Replace with `dict`
+
+UP015 [*] Unnecessary mode argument
+  --> backend\infra\data_loaders.py:29:33
+   |
+27 |     """
+28 |     try:
+29 |         with open(NETWORK_PATH, "r", encoding="utf-8") as f:
+   |                                 ^^^
+30 |             return json.load(f)
+31 |     except FileNotFoundError:
+   |
+help: Remove mode argument
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\infra\data_loaders.py:35:37
+   |
+33 |         return []
+34 |
+35 | def get_normal_network_traffic() -> List[Dict]:
+   |                                     ^^^^
+36 |     """
+37 |     Filters and returns only normal traffic (label=0) for fitting baseline models (like IsolationForest).
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\infra\data_loaders.py:35:42
+   |
+33 |         return []
+34 |
+35 | def get_normal_network_traffic() -> List[Dict]:
+   |                                          ^^^^
+36 |     """
+37 |     Filters and returns only normal traffic (label=0) for fitting baseline models (like IsolationForest).
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\infra\security.py:1:1
+  |
+1 | / import time
+2 | | from typing import Dict
+3 | | from fastapi import Request, HTTPException, Security
+4 | | from fastapi.security.api_key import APIKeyHeader
+5 | | from infra.config import API_KEY
+  | |________________________________^
+6 |
+7 |   api_key_header = APIKeyHeader(name="X-API-Key", auto_error=True)
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\infra\security.py:2:1
+  |
+1 | import time
+2 | from typing import Dict
+  | ^^^^^^^^^^^^^^^^^^^^^^^
+3 | from fastapi import Request, HTTPException, Security
+4 | from fastapi.security.api_key import APIKeyHeader
+  |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\infra\security.py:21:13
+   |
+19 | MAX_REQUESTS_PER_MIN = 30
+20 |
+21 | ip_tracker: Dict[str, list[float]] = {}
+   |             ^^^^
+22 |
+23 | async def rate_limit(request: Request):
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\main.py:7:1
+   |
+ 5 |   standardized module resolution.
+ 6 |   """
+ 7 | / import sys
+ 8 | | import os
+ 9 | | import socket
+10 | | import time
+11 | | from contextlib import asynccontextmanager
+12 | | import uvicorn
+13 | | from fastapi import FastAPI, Request, status
+14 | | from fastapi.exceptions import RequestValidationError
+15 | | from fastapi.staticfiles import StaticFiles
+16 | | from fastapi.responses import JSONResponse, FileResponse
+17 | | from fastapi.middleware.cors import CORSMiddleware
+   | |__________________________________________________^
+18 |
+19 |   # Execution is handled as module from the root directory via python -m backend.main
+   |
+help: Organize imports
+
+F401 [*] `sys` imported but unused
+ --> backend\main.py:7:8
+  |
+5 | standardized module resolution.
+6 | """
+7 | import sys
+  |        ^^^
+8 | import os
+9 | import socket
+  |
+help: Remove unused import: `sys`
+
+E402 Module level import not at top of file
+  --> backend\main.py:22:1
+   |
+20 | BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+21 |
+22 | from backend.api.routes.analyze import router as analyze_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 | from backend.api.routes.simulate import router as simulate_router
+24 | from backend.api.routes.status import router as status_router
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\main.py:22:1
+   |
+20 |   BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+21 |
+22 | / from backend.api.routes.analyze import router as analyze_router
+23 | | from backend.api.routes.simulate import router as simulate_router
+24 | | from backend.api.routes.status import router as status_router
+25 | | from backend.api.routes.system import router as system_router
+26 | | from backend.infra.logger import get_logger
+27 | | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   | |____________________________________________________________^
+28 |
+29 |   logger = get_logger("main")
+   |
+help: Organize imports
+
+E402 Module level import not at top of file
+  --> backend\main.py:23:1
+   |
+22 | from backend.api.routes.analyze import router as analyze_router
+23 | from backend.api.routes.simulate import router as simulate_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | from backend.api.routes.status import router as status_router
+25 | from backend.api.routes.system import router as system_router
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:24:1
+   |
+22 | from backend.api.routes.analyze import router as analyze_router
+23 | from backend.api.routes.simulate import router as simulate_router
+24 | from backend.api.routes.status import router as status_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | from backend.api.routes.system import router as system_router
+26 | from backend.infra.logger import get_logger
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:25:1
+   |
+23 | from backend.api.routes.simulate import router as simulate_router
+24 | from backend.api.routes.status import router as status_router
+25 | from backend.api.routes.system import router as system_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 | from backend.infra.logger import get_logger
+27 | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:26:1
+   |
+24 | from backend.api.routes.status import router as status_router
+25 | from backend.api.routes.system import router as system_router
+26 | from backend.infra.logger import get_logger
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:27:1
+   |
+25 | from backend.api.routes.system import router as system_router
+26 | from backend.infra.logger import get_logger
+27 | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 |
+29 | logger = get_logger("main")
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\main.py:61:13
+   |
+59 |           from backend.infra.config import SENTINEL_ROLE
+60 |           if SENTINEL_ROLE == "ADMIN":
+61 | /             from backend.core.node_registry import node_registry
+62 | |             from backend.core.node_info import get_local_info
+   | |_____________________________________________________________^
+63 |               info = get_local_info()
+64 |               node_registry._nodes[info["node_id"]] = {
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\main.py:79:9
+   |
+77 |       # Warm up models
+78 |       try:
+79 | /         from backend.services.phishing_service import analyze_phishing
+80 | |         from backend.services.anomaly_service import analyze_anomaly
+   | |____________________________________________________________________^
+81 |           analyze_phishing("warm-up")
+82 |           analyze_anomaly([500, 10, 0.4, 60, 0])
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\schemas\simulate.py:1:1
+  |
+1 | / from pydantic import BaseModel, Field, field_validator
+2 | | from typing import Optional, Dict, Any
+  | |______________________________________^
+3 |
+4 |   class AttackSimulationRequest(BaseModel):
+  |
+help: Organize imports
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\schemas\simulate.py:2:1
+  |
+1 | from pydantic import BaseModel, Field, field_validator
+2 | from typing import Optional, Dict, Any
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class AttackSimulationRequest(BaseModel):
+  |
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\schemas\simulate.py:24:22
+   |
+23 | class AttackSimulationStatus(BaseModel):
+24 |     active_scenario: Optional[str]
+   |                      ^^^^^^^^^^^^^
+25 |     elapsed_seconds: float
+26 |     remaining_seconds: float
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\schemas\simulate.py:28:24
+   |
+26 |     remaining_seconds: float
+27 |     is_running: bool
+28 |     simulated_signals: Dict[str, Any]
+   |                        ^^^^
+   |
+help: Replace with `dict`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\schemas\system.py:1:1
+  |
+1 | / from pydantic import BaseModel
+2 | | from typing import List, Dict, Any, Optional
+  | |____________________________________________^
+3 |
+4 |   class OsMetrics(BaseModel):
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> backend\schemas\system.py:2:1
+  |
+1 | from pydantic import BaseModel
+2 | from typing import List, Dict, Any, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class OsMetrics(BaseModel):
+  |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+ --> backend\schemas\system.py:2:1
+  |
+1 | from pydantic import BaseModel
+2 | from typing import List, Dict, Any, Optional
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class OsMetrics(BaseModel):
+  |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:18:14
+   |
+16 |     path: str
+17 |     risk_score: float
+18 |     reasons: List[str]
+   |              ^^^^
+19 |     threat_level: str
+20 |     decision: str
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:44:19
+   |
+42 |     process_count: int
+43 |     anomaly_score: float
+44 |     explanations: List[str]
+   |                   ^^^^
+45 |
+46 | class ProcessStatusResponse(BaseModel):
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:52:19
+   |
+50 |     confidence: float
+51 |     explanation: str
+52 |     explanations: List[str]
+   |                   ^^^^
+53 |     metrics: SystemMetrics
+54 |     os_metrics: OsMetrics
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:55:14
+   |
+53 |     metrics: SystemMetrics
+54 |     os_metrics: OsMetrics
+55 |     threats: List[ProcessThreat]
+   |              ^^^^
+56 |
+57 | class SystemStatusResponse(BaseModel):
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\schemas\system.py:63:18
+   |
+61 |     uptime_seconds: int
+62 |     uptime_human: str
+63 |     event_stats: Dict[str, int]
+   |                  ^^^^
+64 |     recent_actions: List[Dict[str, Any]]
+65 |     risk_score: Optional[float] = None
+   |
+help: Replace with `dict`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:64:21
+   |
+62 |     uptime_human: str
+63 |     event_stats: Dict[str, int]
+64 |     recent_actions: List[Dict[str, Any]]
+   |                     ^^^^
+65 |     risk_score: Optional[float] = None
+66 |     threat_level: Optional[str] = None
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\schemas\system.py:64:26
+   |
+62 |     uptime_human: str
+63 |     event_stats: Dict[str, int]
+64 |     recent_actions: List[Dict[str, Any]]
+   |                          ^^^^
+65 |     risk_score: Optional[float] = None
+66 |     threat_level: Optional[str] = None
+   |
+help: Replace with `dict`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\schemas\system.py:65:17
+   |
+63 |     event_stats: Dict[str, int]
+64 |     recent_actions: List[Dict[str, Any]]
+65 |     risk_score: Optional[float] = None
+   |                 ^^^^^^^^^^^^^^^
+66 |     threat_level: Optional[str] = None
+67 |     action: Optional[str] = None
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\schemas\system.py:66:19
+   |
+64 |     recent_actions: List[Dict[str, Any]]
+65 |     risk_score: Optional[float] = None
+66 |     threat_level: Optional[str] = None
+   |                   ^^^^^^^^^^^^^
+67 |     action: Optional[str] = None
+68 |     timestamp: Optional[str] = None
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\schemas\system.py:67:13
+   |
+65 |     risk_score: Optional[float] = None
+66 |     threat_level: Optional[str] = None
+67 |     action: Optional[str] = None
+   |             ^^^^^^^^^^^^^
+68 |     timestamp: Optional[str] = None
+69 | class ScanRequest(BaseModel):
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\schemas\system.py:68:16
+   |
+66 |     threat_level: Optional[str] = None
+67 |     action: Optional[str] = None
+68 |     timestamp: Optional[str] = None
+   |                ^^^^^^^^^^^^^
+69 | class ScanRequest(BaseModel):
+70 |     path: str
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:83:19
+   |
+81 |     prediction_confidence: float
+82 |     attack_type: str
+83 |     attack_story: List[str]
+   |                   ^^^^
+84 |     device_trust: str
+85 |     timeline: List[str]
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:85:15
+   |
+83 |     attack_story: List[str]
+84 |     device_trust: str
+85 |     timeline: List[str]
+   |               ^^^^
+86 |     explanation: List[str]
+87 |     node_status: str
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:86:18
+   |
+84 |     device_trust: str
+85 |     timeline: List[str]
+86 |     explanation: List[str]
+   |                  ^^^^
+87 |     node_status: str
+88 |     hardware_mode: str
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> backend\schemas\system.py:93:19
+   |
+91 |     memory: float
+92 |     process_count: int
+93 |     global_nodes: Optional[List[Dict[str, Any]]] = []
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+94 |     authoritative_explanation: str
+95 |     status: str
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\schemas\system.py:93:28
+   |
+91 |     memory: float
+92 |     process_count: int
+93 |     global_nodes: Optional[List[Dict[str, Any]]] = []
+   |                            ^^^^
+94 |     authoritative_explanation: str
+95 |     status: str
+   |
+help: Replace with `list`
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> backend\schemas\system.py:93:33
+   |
+91 |     memory: float
+92 |     process_count: int
+93 |     global_nodes: Optional[List[Dict[str, Any]]] = []
+   |                                 ^^^^
+94 |     authoritative_explanation: str
+95 |     status: str
+   |
+help: Replace with `dict`
+
+UP045 [*] Use `X | None` for type annotations
+   --> backend\schemas\system.py:98:21
+    |
+ 96 |     node_id: str
+ 97 |     role: str
+ 98 |     events_per_sec: Optional[int] = 0
+    |                     ^^^^^^^^^^^^^
+ 99 |     pipeline_latency: Optional[float] = 0.0
+100 |     active_topics: Optional[List[str]] = []
+    |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+   --> backend\schemas\system.py:99:23
+    |
+ 97 |     role: str
+ 98 |     events_per_sec: Optional[int] = 0
+ 99 |     pipeline_latency: Optional[float] = 0.0
+    |                       ^^^^^^^^^^^^^^^
+100 |     active_topics: Optional[List[str]] = []
+    |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+   --> backend\schemas\system.py:100:20
+    |
+ 98 |     events_per_sec: Optional[int] = 0
+ 99 |     pipeline_latency: Optional[float] = 0.0
+100 |     active_topics: Optional[List[str]] = []
+    |                    ^^^^^^^^^^^^^^^^^^^
+    |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> backend\schemas\system.py:100:29
+    |
+ 98 |     events_per_sec: Optional[int] = 0
+ 99 |     pipeline_latency: Optional[float] = 0.0
+100 |     active_topics: Optional[List[str]] = []
+    |                             ^^^^
+    |
+help: Replace with `list`
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\analysis_service.py:12:1
+   |
+12 | / from datetime import datetime, timezone
+13 | | from typing import Any
+14 | |
+15 | | from services.phishing_service       import analyze_phishing
+16 | | from services.anomaly_service        import analyze_anomaly
+17 | | from services.risk_engine            import compute_risk
+18 | | from services.response_engine        import execute_response
+19 | | from services.explainability_engine  import generate_explanation
+20 | | from services.attack_chain_tracker   import track_event
+21 | | from services.entity_tracker         import track_entity
+22 | | from infra.logger                    import get_logger
+   | |______________________________________________________^
+23 |
+24 |   logger = get_logger("controller.analysis")
+   |
+help: Organize imports
+
+UP017 [*] Use `datetime.UTC` alias
+   --> backend\services\analysis_service.py:126:35
+    |
+125 |     return {
+126 |         "timestamp": datetime.now(timezone.utc).isoformat(),
+    |                                   ^^^^^^^^^^^^
+127 |
+128 |         # ── Top-level unified output ──────────────────────────────────────
+    |
+help: Convert to `datetime.UTC` alias
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\anomaly_service.py:9:1
+   |
+ 7 |   Anomaly score: 0.0 (normal) → 1.0 (highly anomalous)
+ 8 |   """
+ 9 | / import numpy as np
+10 | | from sklearn.ensemble import IsolationForest
+11 | | from sklearn.preprocessing import StandardScaler
+12 | | from typing import List
+13 | |
+14 | | from infra.config import ANOMALY_CONTAMINATION, ANOMALY_TRAINING_SAMPLES
+   | |________________________________________________________________________^
+15 |
+16 |   # ---------------------------------------------------------------------------
+   |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+  --> backend\services\anomaly_service.py:12:1
+   |
+10 | from sklearn.ensemble import IsolationForest
+11 | from sklearn.preprocessing import StandardScaler
+12 | from typing import List
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | from infra.config import ANOMALY_CONTAMINATION, ANOMALY_TRAINING_SAMPLES
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> backend\services\anomaly_service.py:75:31
+   |
+75 | def analyze_anomaly(features: List[float]) -> dict:
+   |                               ^^^^
+76 |     """
+77 |     Analyze a feature vector for network anomalies.
+   |
+help: Replace with `list`
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\attack_chain_tracker.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / import time
+12 | | from collections import defaultdict
+13 | | from typing import Any
+   | |______________________^
+   |
+help: Organize imports
+
+UP017 [*] Use `datetime.UTC` alias
+   --> backend\services\attack_simulator.py:123:35
+    |
+121 |         "source_ip": random.choice(_SOURCE_IPS),
+122 |         "target": random.choice(_TARGETS),
+123 |         "timestamp": datetime.now(timezone.utc).isoformat(),
+    |                                   ^^^^^^^^^^^^
+124 |         "repeat_offender": random.random() < 0.3,
+125 |         "severity_hint": random.choice(["low", "medium", "high", "critical"]),
+    |
+help: Convert to `datetime.UTC` alias
+
+UP017 [*] Use `datetime.UTC` alias
+   --> backend\services\attack_simulator.py:149:35
+    |
+147 |         "source_ip": f"192.168.1.{rng.randint(2, 200)}",
+148 |         "target": "user-workstation",
+149 |         "timestamp": datetime.now(timezone.utc).isoformat(),
+    |                                   ^^^^^^^^^^^^
+150 |         "repeat_offender": False,
+151 |         "severity_hint": "low",
+    |
+help: Convert to `datetime.UTC` alias
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\entity_tracker.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import time
+10 | | from collections import defaultdict
+11 | | from typing import Any
+   | |______________________^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\phishing_service.py:9:1
+   |
+ 7 |   Phishing score: 0.0 (definitely legit) → 1.0 (definitely phishing)
+ 8 |   """
+ 9 | / import re
+10 | | from sklearn.feature_extraction.text import TfidfVectorizer
+11 | | from sklearn.naive_bayes import MultinomialNB
+12 | | from sklearn.pipeline import Pipeline
+13 | | import numpy as np
+   | |__________________^
+14 |
+15 |   # ---------------------------------------------------------------------------
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\response_engine.py:7:1
+   |
+ 5 |   All actions are SIMULATED — no real network changes are made.
+ 6 |   """
+ 7 | / import time
+ 8 | | from datetime import datetime, timezone
+ 9 | | from infra.logger import get_logger
+   | |___________________________________^
+10 |
+11 |   logger = get_logger("response_engine")
+   |
+help: Organize imports
+
+UP017 [*] Use `datetime.UTC` alias
+  --> backend\services\response_engine.py:49:30
+   |
+48 |     icon = _ACTION_ICONS.get(action, "⚡")
+49 |     timestamp = datetime.now(timezone.utc).isoformat()
+   |                              ^^^^^^^^^^^^
+50 |
+51 |     # Simulate action-specific outcomes
+   |
+help: Convert to `datetime.UTC` alias
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> backend\services\risk_engine.py:12:1
+   |
+10 |     - Context:   20%
+11 |   """
+12 | / from infra.config import (
+13 | |     WEIGHT_PHISHING, WEIGHT_ANOMALY, WEIGHT_CONTEXT,
+14 | |     RISK_LOW_THRESHOLD, RISK_MEDIUM_THRESHOLD, RISK_CRITICAL_THRESHOLD,
+15 | |     RESPONSE_RULES,
+16 | | )
+   | |_^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\tests\test_event_pipeline.py:1:1
+  |
+1 | / import unittest
+2 | | import asyncio
+3 | | from core.event_pipeline import EventPipeline
+4 | | from core.anomaly_engine import AnomalyEngine
+5 | | from core.trust_engine import TrustEngine
+  | |_________________________________________^
+6 |
+7 |   class TestEventPipeline(unittest.TestCase):
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\tests\test_predictive_engine.py:1:1
+  |
+1 | / import unittest
+2 | | from core.predictive_engine import PredictiveEngine
+  | |___________________________________________________^
+3 |
+4 |   class TestPredictiveEngine(unittest.TestCase):
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> backend\tests\test_threat_intel.py:1:1
+  |
+1 | / import unittest
+2 | | from core.threat_intel import ThreatIntelligence
+  | |________________________________________________^
+3 |
+4 |   class TestThreatIntelligence(unittest.TestCase):
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> cli.py:1:1
+  |
+1 | / import argparse
+2 | | import subprocess
+3 | | import sys
+4 | | import os
+5 | | import secrets
+6 | | import colorama
+7 | | from colorama import Fore, Style
+  | |________________________________^
+8 |
+9 |   colorama.init(autoreset=True)
+  |
+help: Organize imports
+
+UP015 [*] Unnecessary mode argument
+  --> cli.py:48:34
+   |
+46 |     for file_path in files_to_patch:
+47 |         if os.path.exists(file_path):
+48 |             with open(file_path, "r", encoding="utf-8") as f:
+   |                                  ^^^
+49 |                 content = f.read()
+   |
+help: Remove mode argument
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> models\anomaly_model.py:27:1
+   |
+25 |   """
+26 |
+27 | / import numpy as np
+28 | | from sklearn.ensemble import IsolationForest
+29 | | from sklearn.preprocessing import StandardScaler
+30 | | from typing import List
+   | |_______________________^
+31 |
+32 |   FEATURE_NAMES = [
+   |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+  --> models\anomaly_model.py:30:1
+   |
+28 | from sklearn.ensemble import IsolationForest
+29 | from sklearn.preprocessing import StandardScaler
+30 | from typing import List
+   | ^^^^^^^^^^^^^^^^^^^^^^^
+31 |
+32 | FEATURE_NAMES = [
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> models\anomaly_model.py:94:33
+   |
+92 |         return float(np.clip(norm, 0.0, 1.0))
+93 |
+94 |     def predict(self, features: List[float]) -> dict:
+   |                                 ^^^^
+95 |         """
+96 |         Score a single feature vector.
+   |
+help: Replace with `list`
+
+B905 `zip()` without an explicit `strict=` parameter
+   --> models\anomaly_model.py:126:41
+    |
+124 |             "anomalous_features":  anom_f,
+125 |             "raw_if_score":        round(raw, 4),
+126 |             "feature_values":      dict(zip(FEATURE_NAMES, padded)),
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+127 |         }
+    |
+help: Add explicit value for parameter `strict=`
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> models\phishing_model.py:23:1
+   |
+21 |   """
+22 |
+23 | / import re
+24 | | from sklearn.feature_extraction.text import TfidfVectorizer
+25 | | from sklearn.naive_bayes import MultinomialNB
+26 | | from sklearn.pipeline import Pipeline
+27 | | from sklearn.model_selection import cross_val_score
+28 | | import numpy as np
+   | |__________________^
+29 |
+30 |   # ── Training Corpus ──────────────────────────────────────────────────────────
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> models\schemas.py:5:1
+  |
+3 |   """
+4 |
+5 | / from pydantic import BaseModel, Field
+6 | | from typing import Optional, List
+7 | | from enum import Enum
+  | |_____________________^
+  |
+help: Organize imports
+
+UP035 `typing.List` is deprecated, use `list` instead
+ --> models\schemas.py:6:1
+  |
+5 | from pydantic import BaseModel, Field
+6 | from typing import Optional, List
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 | from enum import Enum
+  |
+
+UP042 Class ThreatLevel inherits from both `str` and `enum.Enum`
+  --> models\schemas.py:10:7
+   |
+10 | class ThreatLevel(str, Enum):
+   |       ^^^^^^^^^^^
+11 |     SAFE = "SAFE"
+12 |     LOW = "LOW"
+   |
+help: Inherit from `enum.StrEnum`
+
+UP042 Class AutomatedResponse inherits from both `str` and `enum.Enum`
+  --> models\schemas.py:18:7
+   |
+18 | class AutomatedResponse(str, Enum):
+   |       ^^^^^^^^^^^^^^^^^
+19 |     MONITOR = "MONITOR"
+20 |     FLAG_FOR_REVIEW = "FLAG_FOR_REVIEW"
+   |
+help: Inherit from `enum.StrEnum`
+
+UP045 [*] Use `X | None` for type annotations
+  --> models\schemas.py:32:16
+   |
+30 |     body: str = Field(..., example="Click here to verify your account or it will be suspended.")
+31 |     sender: str = Field(..., example="support@paypa1-secure.com")
+32 |     recipient: Optional[str] = Field(None, example="victim@company.com")
+   |                ^^^^^^^^^^^^^
+   |
+help: Convert to `X | None`
+
+UP045 [*] Use `X | None` for type annotations
+  --> models\schemas.py:48:13
+   |
+47 | class BulkScanRequest(BaseModel):
+48 |     emails: Optional[List[EmailScanRequest]] = []
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 |     network_events: Optional[List[NetworkEventRequest]] = []
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> models\schemas.py:48:22
+   |
+47 | class BulkScanRequest(BaseModel):
+48 |     emails: Optional[List[EmailScanRequest]] = []
+   |                      ^^^^
+49 |     network_events: Optional[List[NetworkEventRequest]] = []
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> models\schemas.py:49:21
+   |
+47 | class BulkScanRequest(BaseModel):
+48 |     emails: Optional[List[EmailScanRequest]] = []
+49 |     network_events: Optional[List[NetworkEventRequest]] = []
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> models\schemas.py:49:30
+   |
+47 | class BulkScanRequest(BaseModel):
+48 |     emails: Optional[List[EmailScanRequest]] = []
+49 |     network_events: Optional[List[NetworkEventRequest]] = []
+   |                              ^^^^
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> models\schemas.py:57:17
+   |
+55 |     category: str
+56 |     confidence: float
+57 |     indicators: List[str]
+   |                 ^^^^
+   |
+help: Replace with `list`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> models\schemas.py:64:23
+   |
+62 |     threat_level: ThreatLevel
+63 |     automated_response: AutomatedResponse
+64 |     threats_detected: List[ThreatDetail]
+   |                       ^^^^
+65 |     summary: str
+66 |     timestamp: str
+   |
+help: Replace with `list`
+
+UP045 [*] Use `X | None` for type annotations
+  --> models\schemas.py:67:16
+   |
+65 |     summary: str
+66 |     timestamp: str
+67 |     entity_id: Optional[str] = None
+   |                ^^^^^^^^^^^^^
+   |
+help: Convert to `X | None`
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> models\schemas.py:73:14
+   |
+71 |     total_analyzed: int
+72 |     high_risk_count: int
+73 |     results: List[SentinelResponse]
+   |              ^^^^
+74 |     overall_threat_level: ThreatLevel
+   |
+help: Replace with `list`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\conftest.py:1:1
+  |
+1 | / import sys
+2 | | import os
+  | |_________^
+3 |
+4 |   # Pytest now natively resolves modular imports without sys.path injection
+  |
+help: Organize imports
+
+F401 [*] `sys` imported but unused
+ --> tests\conftest.py:1:8
+  |
+1 | import sys
+  |        ^^^
+2 | import os
+  |
+help: Remove unused import: `sys`
+
+F401 [*] `os` imported but unused
+ --> tests\conftest.py:2:8
+  |
+1 | import sys
+2 | import os
+  |        ^^
+3 |
+4 | # Pytest now natively resolves modular imports without sys.path injection
+  |
+help: Remove unused import: `os`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\test_analysis.py:1:1
+  |
+1 | / from backend.services.phishing_service import analyze_phishing
+2 | | from backend.services.anomaly_service import analyze_anomaly
+  | |____________________________________________________________^
+3 |
+4 |   def test_phishing_detection_clean():
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\test_api.py:1:1
+  |
+1 | / from fastapi.testclient import TestClient
+2 | | from backend.main import app
+  | |____________________________^
+3 |
+4 |   client = TestClient(app)
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\test_models.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from backend.services.phishing_service import analyze_phishing
+ 9 | | from backend.services.anomaly_service import analyze_anomaly
+10 | | from backend.services.risk_engine import compute_risk
+   | |_____________________________________________________^
+   |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\test_risk.py:1:1
+  |
+1 | from backend.services.risk_engine import compute_risk
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 |
+3 | def test_risk_engine_weighting_low():
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\verify_hardening.py:1:1
+  |
+1 | / import requests
+2 | | import json
+  | |___________^
+3 |
+4 |   BASE_URL = "http://127.0.0.1:5050"
+  |
+help: Organize imports
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\verify_ws.py:1:1
+  |
+1 | / import asyncio
+2 | | import websockets
+3 | | import sys
+  | |__________^
+4 |
+5 |   async def test_ws_auth():
+  |
+help: Organize imports
+
+Found 238 errors.
+[*] 190 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

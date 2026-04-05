@@ -1,5 +1,5 @@
 import asyncio
-from typing import Dict, Any, Callable, List, Optional
+from typing import Dict, Any, Callable, List
 from infra.logger import get_logger
 
 logger = get_logger("core.pipeline")
@@ -9,7 +9,7 @@ class EventPipeline:
     Enterprise Event Pipeline for TrustCore Sentinel™.
     Orchestrates async data flow: Telemetry -> Anomaly -> Trust -> Defense -> Action.
     """
-    
+
     def __init__(self):
         self.queue = asyncio.Queue()
         self.is_running = False
@@ -41,7 +41,7 @@ class EventPipeline:
                 context = event["data"]
                 for handler in self._handlers:
                     context = await handler(context)
-                
+
                 logger.debug(f"Pipeline cycle complete for event: {event['type']}")
             except Exception as e:
                 logger.error(f"Pipeline execution error: {str(e)}")

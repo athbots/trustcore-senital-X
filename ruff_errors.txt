@@ -1,0 +1,107 @@
+E701 Multiple statements on one line (colon)
+  --> backend\api\utils.py:40:23
+   |
+38 |     """Ensure a value is a valid float, not NaN or Infinity."""
+39 |     try:
+40 |         if val is None: return fallback
+   |                       ^
+41 |         f = float(val)
+42 |         if math.isnan(f) or math.isinf(f):
+   |
+
+E701 Multiple statements on one line (colon)
+   --> backend\core\attack_simulator.py:166:44
+    |
+164 |         try:
+165 |             for _ in range(10):
+166 |                 if self.stop_event.is_set(): break
+    |                                            ^
+167 |                 self.memory_blocks.append(" " * (10 * 1024 * 1024)) # 10MB chunks
+168 |                 time.sleep(0.1)
+    |
+
+E722 Do not use bare `except`
+  --> backend\core\quarantine.py:64:13
+   |
+62 |                 with open(self.log_path, "r") as f:
+63 |                     log_data = json.load(f)
+64 |             except:
+   |             ^^^^^^
+65 |                 log_data = []
+   |
+
+E722 Do not use bare `except`
+  --> backend\core\scanner.py:52:9
+   |
+50 |             attrs = ctypes.windll.kernel32.GetFileAttributesW(file_path)
+51 |             return attrs & 0x02 if attrs != -1 else False
+52 |         except:
+   |         ^^^^^^
+53 |             return False
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:24:1
+   |
+22 |     sys.path.insert(0, BASE_DIR)
+23 |
+24 | from backend.api.routes.analyze import router as analyze_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 | from backend.api.routes.simulate import router as simulate_router
+26 | from backend.api.routes.status import router as status_router
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:25:1
+   |
+24 | from backend.api.routes.analyze import router as analyze_router
+25 | from backend.api.routes.simulate import router as simulate_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 | from backend.api.routes.status import router as status_router
+27 | from backend.api.routes.system import router as system_router
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:26:1
+   |
+24 | from backend.api.routes.analyze import router as analyze_router
+25 | from backend.api.routes.simulate import router as simulate_router
+26 | from backend.api.routes.status import router as status_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+27 | from backend.api.routes.system import router as system_router
+28 | from backend.infra.logger import get_logger
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:27:1
+   |
+25 | from backend.api.routes.simulate import router as simulate_router
+26 | from backend.api.routes.status import router as status_router
+27 | from backend.api.routes.system import router as system_router
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+28 | from backend.infra.logger import get_logger
+29 | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:28:1
+   |
+26 | from backend.api.routes.status import router as status_router
+27 | from backend.api.routes.system import router as system_router
+28 | from backend.infra.logger import get_logger
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+29 | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   |
+
+E402 Module level import not at top of file
+  --> backend\main.py:29:1
+   |
+27 | from backend.api.routes.system import router as system_router
+28 | from backend.infra.logger import get_logger
+29 | from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | logger = get_logger("main")
+   |
+
+Found 10 errors.

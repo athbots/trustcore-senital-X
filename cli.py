@@ -28,10 +28,10 @@ def setup_config():
 
     new_api_key = secrets.token_hex(24)
     print(f"{Fore.GREEN}✓ Generating secure API key...{Style.RESET_ALL}")
-    
+
     with open(ENV_PATH, "w", encoding="utf-8") as f:
         f.write(f"TRUSTCORE_API_KEY={new_api_key}\n")
-    
+
     print(f"{Fore.GREEN}✓ Writing backend/.env configuration...{Style.RESET_ALL}")
 
     files_to_patch = [
@@ -47,13 +47,13 @@ def setup_config():
         if os.path.exists(file_path):
             with open(file_path, "r", encoding="utf-8") as f:
                 content = f.read()
-            
+
             updated_content = content.replace(DEFAULT_KEY, new_api_key)
-            
+
             if updated_content != content:
                 with open(file_path, "w", encoding="utf-8") as f:
                     f.write(updated_content)
-                
+
     print(f"\n{Fore.YELLOW}Setup Complete! System is ready to deploy.{Style.RESET_ALL}\n")
 
 
@@ -95,16 +95,16 @@ def run_test():
 
 def main():
     setup_config()
-    
+
     parser = argparse.ArgumentParser(description="TrustCore Sentinel X Management CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("run", help="Start the main TrustCore backend and UI server")
     subparsers.add_parser("simulate", help="Run the automated multi-stage kill-chain simulation")
     subparsers.add_parser("test", help="Execute the deployment reliability and ML testing suites")
-    
+
     args = parser.parse_args()
-    
+
     print_banner()
 
     if args.command == "run":

@@ -37,7 +37,7 @@ jobs:
           pip freeze
 
       - name: Run Ruff Linting
-        run: ruff check .
+        run: ruff check --output-format=github --show-fixes .
 
       - name: Run PyTest
         env:

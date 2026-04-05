@@ -1,4 +1,4 @@
-from typing import List, Dict, Any, Set
+from typing import Dict, Any, Set
 import hashlib
 
 class ThreatIntelligence:
@@ -6,7 +6,7 @@ class ThreatIntelligence:
     Enterprise Threat Intelligence Connector.
     Cross-checks identities and payloads against known threat feeds.
     """
-    
+
     def __init__(self):
         # Simulated Reputation Database
         self.known_malicious_ips: Set[str] = {"192.168.1.100", "45.33.22.11", "103.21.244.0"}

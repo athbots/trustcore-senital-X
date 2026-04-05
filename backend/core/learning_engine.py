@@ -6,7 +6,7 @@ class SelfLearningEngine:
     Adaptive Learning Engine for TrustCore Sentinel™.
     Tracks false positives and adjusts scoring thresholds to reduce noise.
     """
-    
+
     def __init__(self):
         self.fp_count = 0
         self.threshold_adjustments = 0
@@ -21,7 +21,7 @@ class SelfLearningEngine:
             "event": f"FP Reported: {attack_type}",
             "action": action
         })
-        
+
         # Reduce sensitivity if FP rate is high
         if self.fp_count > 5:
             self.base_sensitivity = max(0.5, self.base_sensitivity - 0.1)

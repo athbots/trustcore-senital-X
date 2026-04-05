@@ -1,10 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter
 from backend.core.attack_simulator import AttackSimulator
 from backend.core.process_monitor import ProcessMonitor
 from backend.api.utils import get_safe_response, standardize_response
-from typing import Dict, Any, List
 from backend.schemas.simulate import AttackSimulationRequest
-from backend.infra.security import verify_api_key, rate_limit
 
 router = APIRouter()
 
@@ -19,7 +17,7 @@ def get_cores():
 async def start_attack_simulation(request: AttackSimulationRequest):
     """Trigger a safe, controlled attack simulation."""
     allowed = ["cpu_spike", "memory_pressure", "process_burst", "file_churn", "mixed_attack", "deepfake_detection", "synthetic_attack"]
-    
+
     if request.scenario not in allowed:
         return {
             "status": "error",
@@ -34,7 +32,7 @@ async def start_attack_simulation(request: AttackSimulationRequest):
 
         result = simulator.start_scenario(request.scenario, request.duration)
         metrics = pm.get_system_metrics()
-        
+
         status_msg = f"Simulating {request.scenario}"
         if "error" in result:
              status_msg = f"Sim Start Error: {result['error']}"

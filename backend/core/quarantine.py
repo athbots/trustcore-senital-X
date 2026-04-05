@@ -8,7 +8,7 @@ class QuarantineManager:
     """
     Safely isolates malicious files and keeps a secure log.
     """
-    
+
     def __init__(self, quarantine_dir: str = "C:/TrustCore_Quarantine"):
         self.quarantine_dir = quarantine_dir
         self.log_path = os.path.join(self.quarantine_dir, "quarantine_log.json")
@@ -18,7 +18,7 @@ class QuarantineManager:
         if not os.path.exists(self.quarantine_dir):
             try:
                 os.makedirs(self.quarantine_dir)
-            except Exception as e:
+            except Exception:
                 # Fallback to local project dir if C:/ is protected
                 self.quarantine_dir = os.path.abspath("./quarantine_storage")
                 if not os.path.exists(self.quarantine_dir):
@@ -37,16 +37,16 @@ class QuarantineManager:
 
         try:
             shutil.move(file_path, destination)
-            
+
             log_entry = {
                 "original_path": file_path,
                 "quarantine_path": destination,
                 "timestamp": time.ctime(timestamp),
                 "reason": reason
             }
-            
+
             self._update_log(log_entry)
-            
+
             return {
                 "status": "success",
                 "message": f"File {file_name} moved to vault.",
@@ -61,10 +61,10 @@ class QuarantineManager:
             try:
                 with open(self.log_path, "r") as f:
                     log_data = json.load(f)
-            except:
+            except Exception:
                 log_data = []
-        
+
         log_data.append(entry)
-        
+
         with open(self.log_path, "w") as f:
             json.dump(log_data, f, indent=4)

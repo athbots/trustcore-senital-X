@@ -46,16 +46,16 @@ class AttackSimulator:
         with self._lock:
             if self.active_scenario:
                 return {"error": f"Scenario '{self.active_scenario}' is already running."}
-            
+
             self.active_scenario = scenario
             self.duration = duration
             self.start_time = time.time()
             self.stop_event.clear()
             self.simulated_signals = {}
-            
+
             logger.info(f"Starting attack simulation: {scenario} for {duration}s")
             event_bus.publish("telemetry_topic", {"action": "attack_start", "scenario": scenario})
-            
+
             if scenario == "cpu_spike":
                 self._run_cpu_spike()
             elif scenario == "memory_pressure":
@@ -73,10 +73,10 @@ class AttackSimulator:
             else:
                 self.active_scenario = None
                 return {"error": f"Unknown scenario: {scenario}"}
-            
+
             # Start a watchdog thread for auto-cleanup
             threading.Thread(target=self._watchdog, daemon=True).start()
-            
+
             return {
                 "scenario": scenario,
                 "status": "started",
@@ -87,7 +87,7 @@ class AttackSimulator:
     def get_status(self) -> Dict[str, Any]:
         elapsed = time.time() - self.start_time if self.active_scenario else 0
         remaining = max(0, self.duration - elapsed) if self.active_scenario else 0
-        
+
         return {
             "active_scenario": self.active_scenario,
             "elapsed_seconds": round(elapsed, 1),
@@ -102,7 +102,7 @@ class AttackSimulator:
                 return
             logger.info(f"Stopping simulation: {self.active_scenario}")
             self.stop_event.set()
-            
+
             # Cleanup
             self.memory_blocks = []
             if self.temp_dir and os.path.exists(self.temp_dir):
@@ -111,7 +111,7 @@ class AttackSimulator:
                 except Exception as e:
                     logger.error(f"Failed to cleanup temp dir: {e}")
             self.temp_dir = None
-            
+
             self.active_scenario = None
             self.simulated_signals = {}
             logger.info("Simulation cleaned up and restored to baseline.")
@@ -140,19 +140,19 @@ class AttackSimulator:
                 # Bounded work
                 _ = sum(i * i for i in range(1000))
                 time.sleep(0.01)
-        
+
         # Max 4 threads to be safe but visible
         num_threads = min(os.cpu_count() or 2, 4)
         for _ in range(num_threads):
             t = threading.Thread(target=cpu_worker, daemon=True)
             t.start()
             self.threads.append(t)
-        
+
         self.simulated_signals["cpu_anomaly"] = True
         self.simulated_signals["simulated_processes"] = [
             {
-                "pid": 9991, "name": "miner.exe", "user": "SYSTEM", 
-                "cpu": 85.0, "ram": 4.2, "risk_score": 95, 
+                "pid": 9991, "name": "miner.exe", "user": "SYSTEM",
+                "cpu": 85.0, "ram": 4.2, "risk_score": 95,
                 "reasons": ["High CPU usage", "Unauthorized binary"],
                 "threat_level": "CRITICAL"
             }
@@ -163,17 +163,18 @@ class AttackSimulator:
         # Safely allocate ~100MB of overhead
         try:
             for _ in range(10):
-                if self.stop_event.is_set(): break
+                if self.stop_event.is_set():
+                    break
                 self.memory_blocks.append(" " * (10 * 1024 * 1024)) # 10MB chunks
                 time.sleep(0.1)
         except MemoryError:
             logger.warning("Memory pressure reached system limit early.")
-        
+
         self.simulated_signals["memory_anomaly"] = True
         self.simulated_signals["simulated_processes"] = [
             {
-                "pid": 9992, "name": "mem_leak_test.exe", "user": "Admin", 
-                "cpu": 5.0, "ram": 45.2, "risk_score": 75, 
+                "pid": 9992, "name": "mem_leak_test.exe", "user": "Admin",
+                "cpu": 5.0, "ram": 45.2, "risk_score": 75,
                 "reasons": ["Excessive memory allocation"],
                 "threat_level": "HIGH"
             }
@@ -181,9 +182,9 @@ class AttackSimulator:
         event_bus.publish("anomaly_topic", {"type": "MEMORY_PRESSURE", "severity": "HIGH"})
 
     def _run_process_burst(self):
-        self.simulated_signals["process_burst"] = 50 
+        self.simulated_signals["process_burst"] = 50
         self.simulated_signals["suspicious_activity"] = "Rapid process creation detected"
-        
+
         sim_procs = []
         for i in range(5):
             sim_procs.append({
@@ -206,7 +207,7 @@ class AttackSimulator:
                 if os.path.exists(fname):
                     os.remove(fname)
                 time.sleep(0.05)
-        
+
         t = threading.Thread(target=file_worker, daemon=True)
         t.start()
         self.threads.append(t)
@@ -228,8 +229,8 @@ class AttackSimulator:
         # Combined processes from both
         procs = [
             {
-                "pid": 9991, "name": "miner.exe", "user": "SYSTEM", 
-                "cpu": 92.0, "ram": 5.5, "risk_score": 100, 
+                "pid": 9991, "name": "miner.exe", "user": "SYSTEM",
+                "cpu": 92.0, "ram": 5.5, "risk_score": 100,
                 "reasons": ["Resource Exhaustion", "Unsigned driver"],
                 "threat_level": "CRITICAL"
             },

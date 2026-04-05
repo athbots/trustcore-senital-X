@@ -42,7 +42,7 @@ class NodeSync:
                 # 1. Collect local state
                 info = get_local_info()
                 metrics = self._monitor.get_system_metrics()
-                
+
                 # 2. Prepare payload
                 payload = {
                     "node_id": info["node_id"],

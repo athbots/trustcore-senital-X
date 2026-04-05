@@ -1,6 +1,6 @@
 import time
 import random
-from typing import List, Dict, Any
+from typing import Dict, Any
 from backend.infra.logger import get_logger
 
 logger = get_logger("event_bus")
@@ -33,7 +33,7 @@ class EventBus:
         if topic not in self.topics:
             logger.warning(f"Topic {topic} not found in event bus.")
             return
-        
+
         self.events_processed += 1
         self.last_event_time = time.time()
         # Simulated async processing log
@@ -44,7 +44,7 @@ class EventBus:
         # Calculate dynamic events/sec
         elapsed = time.time() - self.last_event_time
         events_per_sec = random.randint(50, 80) if elapsed < 5 else random.randint(5, 15)
-        
+
         # Add a spike if an attack is recently published (hypothetical)
         if elapsed < 2:
             events_per_sec += random.randint(100, 150)

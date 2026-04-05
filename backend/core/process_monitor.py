@@ -7,10 +7,10 @@ class ProcessMonitor:
     """
     Monitors running processes and identifies anomalies or high-resource usage.
     """
-    
+
     WHITELIST = {
-        'explorer.exe', 'svchost.exe', 'taskhostw.exe', 'wininit.exe', 
-        'services.exe', 'lsass.exe', 'csrss.exe', 'winlogon.exe', 
+        'explorer.exe', 'svchost.exe', 'taskhostw.exe', 'wininit.exe',
+        'services.exe', 'lsass.exe', 'csrss.exe', 'winlogon.exe',
         'System', 'Registry', 'smss.exe', 'python.exe', 'pythonw.exe', 'uvicorn.exe',
         'code.exe', 'msedge.exe', 'chrome.exe', 'brave.exe', 'System Idle Process',
         'conhost.exe', 'RuntimeBroker.exe', 'SearchHost.exe', 'ShellExperienceHost.exe',
@@ -35,33 +35,33 @@ class ProcessMonitor:
             cpu = psutil.cpu_percent(interval=None)
             # Clamp: ensure [0, 100]
             metrics["cpu_percent"] = max(0.0, min(float(cpu or 0.0), 100.0))
-            
+
             mem = psutil.virtual_memory()
             # Clamp: ensure [0, 100]
             metrics["memory_percent"] = max(0.0, min(float(mem.percent or 0.0), 100.0))
-            
+
             try:
                 disk_usage = psutil.disk_usage(os.path.splitdrive(os.getcwd())[0] + "\\").percent
                 metrics["disk_percent"] = max(0.0, min(float(disk_usage or 0.0), 100.0))
             except Exception:
                 metrics["disk_percent"] = 0.0
-                
+
             try:
                 # Optimized connection count
                 conns = psutil.net_connections(kind='inet')
                 metrics["network_connections"] = max(0, len(conns))
             except (psutil.AccessDenied, Exception):
                 metrics["network_connections"] = 0
-                
+
         except Exception:
             # Critical telemetry failure - safe fallback already in 'metrics'
-            pass 
+            pass
         return metrics
 
     def get_running_processes(self) -> List[Dict[str, Any]]:
         """List all processes with risk metadata, including simulated ones."""
         processes = []
-        
+
         # 1. Inject Simulated Processes if any
         try:
             from .attack_simulator import AttackSimulator
@@ -78,26 +78,26 @@ class ProcessMonitor:
                 try:
                     pinfo = proc.info
                     name = pinfo.get('name') or "unknown"
-                    
+
                     risk_score = 0
                     reasons = []
-                    
+
                     # 1. Unknown Process check
                     if name not in self.WHITELIST:
                         risk_score += 20
                         reasons.append("Unknown process signature")
-                    
+
                     # 2. Resource Anomaly
                     cpu_p = pinfo.get('cpu_percent') or 0.0
                     mem_p = pinfo.get('memory_percent') or 0.0
-                    
+
                     if cpu_p > 40.0:
                         risk_score += 35
                         reasons.append(f"Excessive CPU: {cpu_p}%")
                     if mem_p > 15.0:
                         risk_score += 30 # Increased for visibility
                         reasons.append(f"High memory: {mem_p:.1f}%")
-                    
+
                     risk_score = min(risk_score, 100)
 
                     # Clamp individual process metrics
@@ -118,7 +118,7 @@ class ProcessMonitor:
                     continue
         except Exception:
             pass
-                
+
         # Sort by impact
         processes.sort(key=lambda x: x['risk_score'], reverse=True)
         return processes[:30] # Top 30 for UI performance

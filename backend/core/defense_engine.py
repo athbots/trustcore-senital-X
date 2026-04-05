@@ -1,6 +1,6 @@
 import psutil
 import time
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from infra.logger import get_logger
 from backend.core.event_bus import event_bus
 
@@ -11,10 +11,10 @@ class DefenseEngine:
     Autonomous Defense Engine for TrustCore Sentinel™.
     Orchestrates safe, controlled, and reversible defensive actions.
     """
-    
+
     WHITELIST = {
-        'explorer.exe', 'svchost.exe', 'taskhostw.exe', 'wininit.exe', 
-        'services.exe', 'lsass.exe', 'csrss.exe', 'winlogon.exe', 
+        'explorer.exe', 'svchost.exe', 'taskhostw.exe', 'wininit.exe',
+        'services.exe', 'lsass.exe', 'csrss.exe', 'winlogon.exe',
         'System', 'Registry', 'smss.exe', 'python.exe', 'pythonw.exe', 'uvicorn.exe',
         'code.exe', 'msedge.exe', 'chrome.exe', 'brave.exe', 'System Idle Process',
         'conhost.exe', 'RuntimeBroker.exe', 'SearchHost.exe', 'ShellExperienceHost.exe',
@@ -73,19 +73,19 @@ class DefenseEngine:
         If action is 'PROCESS_TERMINATED', it attempts to stop the most suspicious processes.
         """
         mitigations = []
-        
+
         if action == "PROCESS_TERMINATED" and suspicious_processes:
             # Only target processes with risk_score >= 80 to be safe
             targets = [p for p in suspicious_processes if p.get('risk_score', 0) >= 80]
-            
+
             for target in targets:
                 pid = target.get('pid')
                 name = target.get('name', 'unknown')
-                
+
                 if name in self.WHITELIST:
                     logger.warning(f"DEFENSE SKIPPED: PID {pid} ({name}) is in WHITELIST.")
                     continue
-                
+
                 try:
                     # Special handling for simulated processes
                     if pid and pid >= 9000:
@@ -122,7 +122,7 @@ class DefenseEngine:
                         "pid": pid,
                         "status": f"FAILED: {str(e)}"
                     })
-        
+
         elif action == "SYSTEM_LOCKDOWN":
             logger.critical("DEFENSE ACTION: System entering ISOLATED LOCKDOWN.")
             mitigations.append({
@@ -131,13 +131,13 @@ class DefenseEngine:
                 "status": "ISOLATED"
             })
             event_bus.publish("defense_topic", {"action": "SYSTEM_LOCKDOWN", "level": "CRITICAL"})
-            
+
         if mitigations:
             self.action_history.extend(mitigations)
             # Limit history
             if len(self.action_history) > 50:
                 self.action_history = list(self.action_history)[-50:]
-                
+
         return mitigations
 
     def get_last_action_summary(self) -> str:

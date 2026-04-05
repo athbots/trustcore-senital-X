@@ -22,22 +22,22 @@ def verify_endpoint(endpoint, method="GET", payload=None):
             response = requests.get(f"{BASE_URL}{endpoint}", headers=HEADERS)
         else:
             response = requests.post(f"{BASE_URL}{endpoint}", headers=HEADERS, json=payload)
-        
+
         if response.status_code != 200:
             print(f"  [FAIL] Status code: {response.status_code}")
             print(f"  Response: {response.text}")
             return False
-        
+
         data = response.json()
         missing = []
         wrong_type = []
-        
+
         for field, expected_type in REQUIRED_FIELDS.items():
             if field not in data:
                 missing.append(field)
             elif not isinstance(data[field], expected_type):
                 wrong_type.append(f"{field} (expected {expected_type}, got {type(data[field])})")
-        
+
         if missing or wrong_type:
             if missing:
                 print(f"  [FAIL] Missing fields: {missing}")
@@ -45,7 +45,7 @@ def verify_endpoint(endpoint, method="GET", payload=None):
                 print(f"  [FAIL] Wrong types: {wrong_type}")
             print(f"  Actual JSON: {json.dumps(data, indent=2)}")
             return False
-        
+
         # Check clamping
         if not (0 <= data["trust_score"] <= 100):
             print(f"  [FAIL] trust_score out of range: {data['trust_score']}")
@@ -56,8 +56,8 @@ def verify_endpoint(endpoint, method="GET", payload=None):
         if not (0 <= data["memory"] <= 100):
             print(f"  [FAIL] memory out of range: {data['memory']}")
             return False
-            
-        print(f"  [PASS] All 7 fields present and valid.")
+
+        print("  [PASS] All 7 fields present and valid.")
         return True
     except Exception as e:
         print(f"  [ERROR] {str(e)}")
@@ -77,12 +77,12 @@ def main():
         ("/simulate/attack/status", "GET", None),
         ("/simulate/attack/stop", "POST", None),
     ]
-    
+
     all_pass = True
     for endpoint, method, payload in endpoints:
         if not verify_endpoint(endpoint, method, payload):
             all_pass = False
-            
+
     if all_pass:
         print("\nOVERALL VERIFICATION: PASSED")
     else:
