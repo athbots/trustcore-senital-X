@@ -1,5 +1,5 @@
 fastapi
-uvicorn
+uvicorn[standard]
 psutil
 pydantic
 python-multipart
@@ -8,3 +8,5 @@ scikit-learn
 numpy
 requests
 python-dotenv
+httpx
+anyio

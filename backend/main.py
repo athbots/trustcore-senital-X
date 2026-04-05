@@ -7,14 +7,15 @@ standardized module resolution.
 import sys
 import os
 import socket
+import time
+import secrets
+from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
-import time
-import secrets
 
 # Ensure the backend directory is in the path for clean imports
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -41,12 +42,61 @@ def find_available_port(start_port: int, max_attempts: int = 5) -> int:
             return port
     return start_port # Fallback to original, let uvicorn handle error if still bound
 
+# ── Lifespan ──────────────────────────────────────────────────────────────────
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Handle application startup and (optionally) shutdown logic."""
+    logger.info("=" * 60)
+    logger.info(f"  {SYSTEM_NAME} v{SYSTEM_VERSION} — ONLINE")
+    logger.info("=" * 60)
+
+    # Start cluster sync if in NODE mode
+    try:
+        from backend.core.node_sync import node_sync
+        node_sync.start()
+    except Exception as e:
+        logger.error(f"Node sync failed to start: {e}")
+
+    # Register self in node registry (Admin)
+    try:
+        from backend.infra.config import SENTINEL_ROLE
+        if SENTINEL_ROLE == "ADMIN":
+            from backend.core.node_registry import node_registry
+            from backend.core.node_info import get_local_info
+            info = get_local_info()
+            node_registry._nodes[info["node_id"]] = {
+                **info,
+                "token": "ADMIN",
+                "status": "ONLINE",
+                "trust_score": 100.0,
+                "role": "admin",
+                "last_seen": time.time(),
+                "last_active_human": time.strftime('%H:%M:%S', time.localtime())
+            }
+            logger.info(f"Admin node registered: {info['node_id']}")
+    except Exception as e:
+        logger.error(f"Admin self-registration failed: {e}")
+
+    # Warm up models
+    try:
+        from backend.services.phishing_service import analyze_phishing
+        from backend.services.anomaly_service import analyze_anomaly
+        analyze_phishing("warm-up")
+        analyze_anomaly([500, 10, 0.4, 60, 0])
+        logger.info("AI Models synchronized and ready.")
+    except Exception as e:
+        logger.error(f"Model warm-up failed: {e}")
+
+    yield  # Application runs here
+
+
 # ── App Initialization ────────────────────────────────────────────────────────
 app = FastAPI(
     title=SYSTEM_NAME,
     version=SYSTEM_VERSION,
     description="TrustCore Sentinel™ AI-powered autonomous cyber defense system.",
     docs_url="/docs",
+    lifespan=lifespan,
 )
 
 @app.exception_handler(RequestValidationError)
@@ -105,50 +155,6 @@ def get_metrics():
         "threats_blocked": 142,
         "system_health": "OPTIMAL"
     }
-
-# ── Startup/Shutdown ──────────────────────────────────────────────────────────
-@app.on_event("startup")
-async def on_startup():
-    logger.info("=" * 60)
-    logger.info(f"  {SYSTEM_NAME} v{SYSTEM_VERSION} — ONLINE")
-    logger.info("=" * 60)
-    
-    # Start cluster sync if in NODE mode
-    try:
-        from backend.core.node_sync import node_sync
-        node_sync.start()
-    except Exception as e:
-        logger.error(f"Node sync failed to start: {e}")
-
-    # Register self in node registry (Admin)
-    try:
-        from backend.infra.config import SENTINEL_ROLE
-        if SENTINEL_ROLE == "ADMIN":
-            from backend.core.node_registry import node_registry
-            from backend.core.node_info import get_local_info
-            info = get_local_info()
-            node_registry._nodes[info["node_id"]] = {
-                **info,
-                "token": "ADMIN",
-                "status": "ONLINE",
-                "trust_score": 100.0,
-                "role": "admin",
-                "last_seen": time.time(),
-                "last_active_human": time.strftime('%H:%M:%S', time.localtime())
-            }
-            logger.info(f"Admin node registered: {info['node_id']}")
-    except Exception as e:
-        logger.error(f"Admin self-registration failed: {e}")
-
-    # Warm up models
-    try:
-        from backend.services.phishing_service import analyze_phishing
-        from backend.services.anomaly_service import analyze_anomaly
-        analyze_phishing("warm-up")
-        analyze_anomaly([500, 10, 0.4, 60, 0])
-        logger.info("AI Models synchronized and ready.")
-    except Exception as e:
-        logger.error(f"Model warm-up failed: {e}")
 
 if __name__ == "__main__":
     port = find_available_port(5050)

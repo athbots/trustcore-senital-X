@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 AUDIT_LOG_FILE = os.path.join(os.path.dirname(__file__), "..", "logs", "audit.json")
 
@@ -9,7 +9,7 @@ os.makedirs(os.path.dirname(AUDIT_LOG_FILE), exist_ok=True)
 
 def log_audit_event(request_id: str, endpoint: str, ip: str, method: str, threat_level: str, risk_score: int, action: str, response_time_ms: float):
     entry = {
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "request_id": request_id,
         "client_ip": ip,
         "method": method,

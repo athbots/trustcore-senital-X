@@ -4,7 +4,7 @@ from backend.infra.security import verify_api_key, rate_limit
 from backend.api.utils import get_safe_response, standardize_response
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 router = APIRouter()
 
@@ -39,7 +39,7 @@ async def analyze_event(req: ThreatEvent, request: Request) -> dict:
         process_time_ms = (time.time() - start_time) * 1000
         result["request_id"] = request_id
         result["processing_time_ms"] = round(process_time_ms, 2)
-        result["timestamp"] = datetime.utcnow().isoformat() + "Z"
+        result["timestamp"] = datetime.now(timezone.utc).isoformat()
         
         state.last_result = result
         
