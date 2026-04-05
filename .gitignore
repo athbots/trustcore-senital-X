@@ -88,3 +88,5 @@ data/simulation_results.json
 backend/.env
 release/
 sentinel.spec
+*.exe 
+*.mkv 
