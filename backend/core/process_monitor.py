@@ -59,8 +59,19 @@ class ProcessMonitor:
         return metrics
 
     def get_running_processes(self) -> List[Dict[str, Any]]:
-        """List all processes with risk metadata."""
+        """List all processes with risk metadata, including simulated ones."""
         processes = []
+        
+        # 1. Inject Simulated Processes if any
+        try:
+            from .attack_simulator import AttackSimulator
+            simulator = AttackSimulator()
+            sim_status = simulator.get_status()
+            if sim_status.get("is_running") and "simulated_processes" in sim_status:
+                processes.extend(sim_status["simulated_processes"])
+        except Exception:
+            pass
+
         try:
             # We only fetch vital info to stay fast
             for proc in psutil.process_iter(['pid', 'name', 'username', 'cpu_percent', 'memory_percent']):
@@ -84,7 +95,7 @@ class ProcessMonitor:
                         risk_score += 35
                         reasons.append(f"Excessive CPU: {cpu_p}%")
                     if mem_p > 15.0:
-                        risk_score += 15
+                        risk_score += 30 # Increased for visibility
                         reasons.append(f"High memory: {mem_p:.1f}%")
                     
                     risk_score = min(risk_score, 100)
@@ -106,7 +117,7 @@ class ProcessMonitor:
                 except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
                     continue
         except Exception:
-            return []
+            pass
                 
         # Sort by impact
         processes.sort(key=lambda x: x['risk_score'], reverse=True)

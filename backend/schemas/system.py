@@ -21,6 +21,17 @@ class ProcessThreat(BaseModel):
     confidence: float
     explanation: str
 
+class NodeRegistrationRequest(BaseModel):
+    node_id: str
+    token: str
+    hostname: str
+    local_ip: str
+    system_fingerprint: str
+    trust_score: float
+    status: str
+    cpu: float
+    memory: float
+
 class FullSystemStatus(BaseModel):
     trust_score: float
     risk_level: str
@@ -55,3 +66,35 @@ class SystemStatusResponse(BaseModel):
     threat_level: Optional[str] = None
     action: Optional[str] = None
     timestamp: Optional[str] = None
+class ScanRequest(BaseModel):
+    path: str
+
+class StandardizedResponse(BaseModel):
+    trust_score: float
+    risk_level: str
+    trend: str
+    anomaly_level: str
+    decision: str
+    action: str
+    defense_mode: bool
+    prediction: str
+    prediction_confidence: float
+    attack_type: str
+    attack_story: List[str]
+    device_trust: str
+    timeline: List[str]
+    explanation: List[str]
+    node_status: str
+    hardware_mode: str
+    learning_status: str
+    cpu: float
+    memory: float
+    process_count: int
+    global_nodes: Optional[List[Dict[str, Any]]] = []
+    authoritative_explanation: str
+    status: str
+    node_id: str
+    role: str
+    events_per_sec: Optional[int] = 0
+    pipeline_latency: Optional[float] = 0.0
+    active_topics: Optional[List[str]] = []

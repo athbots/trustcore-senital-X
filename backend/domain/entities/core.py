@@ -14,17 +14,21 @@ class ThreatEvent(BaseModel):
     """Canonical representation of an inbound security event."""
     text: str = Field(
         default="",
+        max_length=10000,
         description="Text payload to scan for phishing signals (e.g. Email body)",
     )
 
     @field_validator("text")
     @classmethod
-    def sanitize_text(cls, v: str) -> str:
+    def validate_content(cls, v: str) -> str:
         """Strip null bytes and non-printable control characters for injection safety."""
-        return re.sub(r'[\x00-\x1F\x7F]', '', v).strip()
+        sanitized = re.sub(r'[\x00-\x1F\x7F]', '', v).strip()
+        return sanitized
 
     features: List[float] = Field(
         default=[500.0, 10.0, 0.45, 60.0, 0.0],
+        min_length=1,
+        max_length=20,
         description="Network telemetry vector: [bytes_per_sec, req_rate, entropy, duration, port_risk]",
     )
     source_ip: Optional[str] = Field(default=None, description="Source IPv4 address")

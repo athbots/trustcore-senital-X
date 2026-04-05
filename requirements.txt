@@ -6,3 +6,5 @@ python-multipart
 jinja2
 scikit-learn
 numpy
+requests
+python-dotenv

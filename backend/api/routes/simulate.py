@@ -1,19 +1,37 @@
 from fastapi import APIRouter, Depends, HTTPException
-from core.attack_simulator import AttackSimulator
-from api.utils import get_safe_response, standardize_response
-from core.process_monitor import ProcessMonitor
+from backend.core.attack_simulator import AttackSimulator
+from backend.core.process_monitor import ProcessMonitor
+from backend.api.utils import get_safe_response, standardize_response
 from typing import Dict, Any, List
-from schemas.simulate import AttackSimulationRequest
-from infra.security import verify_api_key, rate_limit
+from backend.schemas.simulate import AttackSimulationRequest
+from backend.infra.security import verify_api_key, rate_limit
 
 router = APIRouter()
-simulator = AttackSimulator()
-pm = ProcessMonitor()
+
+_CORES = {}
+def get_cores():
+    if not _CORES:
+        _CORES['simulator'] = AttackSimulator()
+        _CORES['proc_monitor'] = ProcessMonitor()
+    return _CORES
 
 @router.post("/attack")
 async def start_attack_simulation(request: AttackSimulationRequest):
     """Trigger a safe, controlled attack simulation."""
+    allowed = ["cpu_spike", "memory_pressure", "process_burst", "file_churn", "mixed_attack", "deepfake_detection", "synthetic_attack"]
+    
+    if request.scenario not in allowed:
+        return {
+            "status": "error",
+            "message": "Invalid scenario",
+            "allowed": allowed
+        }
+
     try:
+        cores = get_cores()
+        simulator = cores['simulator']
+        pm = cores['proc_monitor']
+
         result = simulator.start_scenario(request.scenario, request.duration)
         metrics = pm.get_system_metrics()
         
@@ -37,6 +55,10 @@ async def start_attack_simulation(request: AttackSimulationRequest):
 async def get_attack_status():
     """Get the current state of the attack simulation."""
     try:
+        cores = get_cores()
+        simulator = cores['simulator']
+        pm = cores['proc_monitor']
+
         status = simulator.get_status()
         metrics = pm.get_system_metrics()
         return standardize_response({
@@ -55,7 +77,9 @@ async def get_attack_status():
 async def stop_attack_simulation():
     """Manually terminate any active attack simulation."""
     try:
-        simulator.stop_all()
+        cores = get_cores()
+        cores['simulator'].stop_all()
+        pm = cores['proc_monitor']
         metrics = pm.get_system_metrics()
         return standardize_response({
             "trust_score": 100.0,

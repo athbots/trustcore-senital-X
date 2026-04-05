@@ -10,11 +10,21 @@ class SystemScanner:
     """
     
     SUSPICIOUS_EXTENSIONS = {'.exe', '.bat', '.ps1', '.dll', '.scr', '.vbs', '.js', '.py'}
+    MAX_SCAN_FILES = 500  # Prevent system overload
     
     def __init__(self, root_path: str, max_depth: int = 3):
-        self.root_path = os.path.abspath(root_path)
-        self.max_depth = max_depth
+        # Path Sanitization & Traversal Protection
+        absolute_root = os.path.abspath(root_path)
+        current_dir = os.path.abspath(os.getcwd())
         
+        # Security Guard: Restrict scanning to within the current project or a safe subdirectory
+        if os.path.commonpath([current_dir, absolute_root]) != current_dir:
+            # Fallback to current directory if attempt to escape
+            self.root_path = current_dir
+        else:
+            self.root_path = absolute_root
+            
+        self.max_depth = max_depth
     def get_file_hash(self, file_path: str) -> str:
         """Calculate SHA256 hash of a file."""
         sha256_hash = hashlib.sha256()
@@ -49,14 +59,22 @@ class SystemScanner:
         one_day_ago = now - (24 * 3600)
         
         root_depth = self.root_path.count(os.sep)
+        files_scanned = 0
 
         for root, dirs, files in os.walk(self.root_path):
+            if files_scanned >= self.MAX_SCAN_FILES:
+                break
+                
             current_depth = root.count(os.sep) - root_depth
             if current_depth >= self.max_depth:
                 del dirs[:] # Stop recursion deeper than max_depth
                 continue
 
             for file in files:
+                if files_scanned >= self.MAX_SCAN_FILES:
+                    break
+                files_scanned += 1
+                
                 file_path = os.path.join(root, file)
                 try:
                     stat = os.stat(file_path)

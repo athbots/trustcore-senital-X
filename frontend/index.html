@@ -3,245 +3,257 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TrustCore Sentinel™ | Enterprise Cyber Defense Infrastructure</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>TrustCore Sentinel™ | Enterprise Intelligence</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@500;800&display=swap" rel="stylesheet">
 </head>
-<body class="soc-theme">
-    <div class="scanline"></div>
-    
-    <!-- Enterprise Global Status Bar -->
-    <div class="global-status-bar">
-        <div class="status-item">
-            <span class="label">SYSTEM STATUS:</span>
-            <span class="val online" id="globalStatus">ACTIVE</span>
-        </div>
-        <div class="status-item">
-            <span class="label">PROCESS COUNT:</span>
-            <span class="val mono" id="nodesMonitored">0</span>
-        </div>
-        <div class="status-item">
-            <span class="label">SIGNAL TELEMETRY:</span>
-            <span class="val mono" id="threatsBlocked">0 PPS</span>
-        </div>
-        <div class="status-item">
-            <span class="label">UPTIME:</span>
-            <span class="val mono" id="uptimeDisplay">--:--:--</span>
+<body>
+    <div id="authorityBanner" class="authority-banner safe">
+        <span id="authorityText">🛡️ SYSTEM SECURED — ALL THREATS NEUTRALIZED</span>
+    </div>
+
+    <!-- Interaction Lock -->
+    <div id="soundOverlay" class="system-lock">
+        <div class="lock-card">
+            <h2>SYSTEM INITIALIZING</h2>
+            <p>Authentication required to unlock encrypted telemetry streams and high-fidelity audio feedback.</p>
+            <button class="btn-sentinel" onclick="initDashboard()">INITIALIZE INTERFACE</button>
         </div>
     </div>
 
-    <!-- Top HUD Navigation -->
     <header class="hud-header">
-        <div class="hud-left">
-            <div class="logo-container">
-                <span class="logo-icon">🛡️</span>
-                <div class="logo-text">
-                    <h1>TRUSTCORE <span class="accent">SENTINEL™</span></h1>
-                    <span class="sub-logo">GLOBAL THREAT INTELLIGENCE FABRIC</span>
+        <div class="logo-wrap">
+            <span class="logo-icon">💠</span>
+            <h1 class="logo-text">TRUSTCORE <span>SENTINEL</span>™</h1>
+            <p class="logo-sub">Autonomous Threat Detection & Active Defense System</p>
+        </div>
+        <div class="hud-controls">
+            <button id="btnMute" class="btn-sentinel btn-outline" style="width: auto; padding: 8px 15px;" onclick="sounds.toggleMute()">
+                <span id="muteIcon">🔊</span>
+            </button>
+            <div class="hud-status">
+                <div id="statusBadge" class="status-badge">
+                    <span class="dot"></span>
+                    <span id="statusText">SYSTEM SAFE</span>
                 </div>
-            </div>
-            <div class="system-status-pill">
-                <div class="status-dot online" id="systemStatusDot"></div>
-                <span id="systemStatusLabel">LIVE</span>
-            </div>
-        </div>
-        
-        <div class="hud-center">
-            <div class="global-threat-display">
-                <span class="threat-label">INFRASTRUCTURE STATE</span>
-                <span id="systemMode" class="system-mode mode-secure">SECURE</span>
-            </div>
-        </div>
-        
-        <div class="hud-right">
-            <div id="connectionStatus" class="connection-status">
-                <span class="status-icon">●</span>
-                <span class="status-text">INTELLIGENCE SYNC ACTIVE</span>
             </div>
         </div>
     </header>
 
-    <main class="dashboard-grid">
-        <!-- LEFT COLUMN: Identity & Global Fabric -->
-        <aside class="sidebar-left">
-            <section class="panel card card-identity">
-                <div class="panel-header">
-                    <span class="panel-icon">👤</span>
-                    <h3>SYSTEM TRUST</h3>
-                    <div class="source-label">Source: Identity Analysis Layer</div>
+    <!-- Event Pipeline Monitoring Layer -->
+    <div class="pipeline-container">
+        <div class="pipeline-label">
+            <span class="mono">Distributed AI Threat Detection Pipeline</span>
+            <span class="pipeline-sub">Real-time event-driven architecture processing telemetry across distributed nodes.</span>
+        </div>
+        <div class="pipeline-stream">
+            <div class="pipeline-stage" id="stageSensor">
+                <div class="stage-icon">📡</div>
+                <div class="stage-name">Sensor</div>
+            </div>
+            <div class="pipeline-connector">
+                <div class="dots-flow"></div>
+            </div>
+            <div class="pipeline-stage" id="stageAnalyzer">
+                <div class="stage-icon">🧠</div>
+                <div class="stage-name">Analyzer</div>
+            </div>
+            <div class="pipeline-connector">
+                <div class="dots-flow"></div>
+            </div>
+            <div class="pipeline-stage" id="stageThreat">
+                <div class="stage-icon">⚡</div>
+                <div class="stage-name">Threat Engine</div>
+            </div>
+            <div class="pipeline-connector">
+                <div class="dots-flow"></div>
+            </div>
+            <div class="pipeline-stage" id="stageDefense">
+                <div class="stage-icon">🛡️</div>
+                <div class="stage-name">Defense Engine</div>
+            </div>
+        </div>
+    </div>
+
+    <main class="sentinel-grid">
+        <!-- LEFT: Control & Trust (25%) -->
+        <aside class="panel-stack">
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚖️</span>
+                    <h3>Identity Trust</h3>
                 </div>
-                <div class="panel-content">
-                    <div class="trust-gauge-container">
-                        <svg class="gauge-svg" viewBox="0 0 100 100">
-                            <circle class="gauge-bg" cx="50" cy="50" r="45"></circle>
-                            <circle class="gauge-fill" id="gaugeFill" cx="50" cy="50" r="45"></circle>
-                            <text x="50" y="55" id="gaugeScore" class="gauge-text">0</text>
+                <div class="card-body">
+                    <div class="trust-circle-wrap">
+                        <svg class="trust-svg" viewBox="0 0 100 100">
+                            <circle class="trust-bg" cx="50" cy="50" r="45"></circle>
+                            <circle id="trustMeter" class="trust-meter" cx="50" cy="50" r="45"></circle>
                         </svg>
-                        <div id="threatBadge" class="threat-badge badge-safe">SAFE</div>
-                        <div id="confidenceDisplay" class="confidence-tag">0% CONFIDENCE</div>
+                        <div class="trust-stats">
+                            <span id="valTrust">100</span>
+                            <div id="statusTrust">SECURE</div>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <section class="panel card card-fabric">
-                <div class="panel-header">
-                    <span class="panel-icon">🌐</span>
-                    <h3>HARDWARE TRUST FABRIC</h3>
-                    <div class="source-label">Source: TPM Integration</div>
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚙️</span>
+                    <h3>Command Centre</h3>
                 </div>
-                <div class="panel-content">
-                    <div class="fabric-container">
-                        <div class="fabric-node-row"><span>US-EAST (Primary)</span><span class="val success">HEALTHY</span></div>
-                        <div class="fabric-node-row"><span>EU-CENTRAL (Failover)</span><span class="val success">SYNCED</span></div>
-                        <div class="fabric-node-row"><span>AP-SOUTH (Edge)</span><span class="val success">ROUTING</span></div>
-                        <div class="fabric-node-row"><span>Global Mesh Latency</span><span class="val mono">12ms</span></div>
+                <div class="card-body">
+                    <select id="scenario" class="input-sentinel">
+                        <option value="cpu_spike">CPU Spike</option>
+                        <option value="memory_pressure">Memory Pressure</option>
+                        <option value="process_burst">Process Burst</option>
+                        <option value="file_churn">File Activity</option>
+                        <option value="mixed_attack">Mixed Attack</option>
+                        <option value="deepfake_detection">Deepfake Detection</option>
+                        <option value="synthetic_attack">Synthetic AI Attack</option>
+                    </select>
+                    <button class="btn-sentinel" onclick="triggerAttack()">DEPLOY SCENARIO</button>
+                    <div style="margin-top: 20px;">
+                        <input type="text" id="inputText" class="input-sentinel" style="margin-bottom: 8px;" placeholder="Scan target path...">
+                        <button class="btn-sentinel" style="background: transparent; border: 1px solid var(--border); color: var(--cyan);" onclick="runAnalysis()">SCAN TARGET</button>
                     </div>
                 </div>
             </section>
 
-            <section class="panel card card-actions">
-                <div class="panel-header">
-                    <span class="panel-icon">⚡</span>
-                    <h3>CONTROL CENTER</h3>
-                    <div class="source-label">Access: Root Admin</div>
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🛡️</span>
+                    <h3>Hardware Trust</h3>
                 </div>
-                <div class="panel-content">
-                    <div class="simulation-controls">
-                        <select id="attackScenario" class="form-input scenario-select">
-                            <option value="cpu_spike">CPU Spike</option>
-                            <option value="memory_pressure">Memory Pressure</option>
-                            <option value="process_burst">Process Burst</option>
-                            <option value="file_churn">File Churn</option>
-                            <option value="mixed_attack">Mixed Attack (Critical)</option>
-                        </select>
-                        <button id="btnTriggerAttack" class="btn btn-danger btn-pulse" onclick="triggerAttack()">
-                            ⚠️ SIMULATE ATTACK
-                        </button>
+                <div class="card-body">
+                    <div class="telemetry-row">
+                        <div class="telemetry-label"><span>CPU INTEGRITY</span><span id="cpuVal">0%</span></div>
+                        <div class="telemetry-stream" id="streamCpu"></div>
                     </div>
-                    <div class="manual-input-area">
-                        <textarea id="inputText" placeholder="Enter scan path (e.g. C:/Users)..." class="form-input"></textarea>
-                        <button id="btnAnalyze" class="btn btn-primary" onclick="runAnalysis()">RUN SYSTEM SCAN</button>
+                    <div class="telemetry-row" style="margin-bottom: 0;">
+                        <div class="telemetry-label"><span>RAM ENTROPY</span><span id="memVal">0%</span></div>
+                        <div class="telemetry-stream" id="streamMem"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">📡</span>
+                    <h3>Global Signal Telemetry</h3>
+                </div>
+                <div class="card-body">
+                    <div class="telemetry-row" style="margin-bottom: 0;">
+                        <div class="telemetry-label"><span>REPUTATION TREND</span><span id="trustTrendVal">100%</span></div>
+                        <div class="telemetry-stream" id="streamTrust" style="height: 60px;"></div>
                     </div>
                 </div>
             </section>
         </aside>
 
-        <!-- CENTER COLUMN: Graph & Behavior -->
-        <div class="center-stage">
-            <section class="panel card card-graph">
-                <div class="panel-header">
-                    <span class="panel-icon">🕸️</span>
-                    <h3>THREAT PROPAGATION GRAPH</h3>
-                    <div class="source-label">Source: Heuristic Relation Engine</div>
-                    <div class="header-tools">
-                        <span class="status-label">ACTIVE CONNECTIONS: <span id="nodeCount" class="mono">24</span></span>
-                    </div>
+        <!-- CENTER: Intelligence Core (50%) -->
+        <section class="panel-stack center-panel">
+            <div class="card intelligence-core-card">
+                <div class="card-header">
+                    <span class="card-icon">🧠</span>
+                    <h3>Intelligence Core</h3>
                 </div>
-                <div class="panel-content graph-viewport" id="graphContainer">
-                    <svg id="intelligenceGraph" width="100%" height="100%"></svg>
-                    <div class="graph-legend">
-                        <span class="dot safe"></span> Baseline
-                        <span class="dot suspicious"></span> Anomalous Cluster
-                        <span class="dot focus"></span> Zero-Day Origin
+                <div class="card-body core-layout">
+                    <!-- High-Fidelity Intelligence Visualizer -->
+                    <div class="core-visual-wrap">
+                        <div id="coreNode" class="pulse-node"></div>
+                        <canvas id="coreWaveform"></canvas>
                     </div>
-                </div>
-            </section>
 
-            <section class="panel card card-behavior">
-                <div class="panel-header">
-                    <span class="panel-icon">📈</span>
-                    <h3>PROCESS MONITORING</h3>
-                    <div class="source-label">Source: Real-time Kernel Monitor</div>
-                </div>
-                <div class="panel-content behavior-container">
-                    <div class="timeline-header">
-                        <span>INFRASTRUCTURE ACTIVITY TIMELINE</span>
-                        <span class="mono" id="timelineUser">local-system-monitor</span>
-                    </div>
-                    <div id="behaviorTimeline" class="behavior-timeline">
-                        <!-- Events populated by JS -->
-                    </div>
-                    <div class="trend-indicators">
-                        <div class="trend-label">TRUST</div>
-                        <div id="trendTrust" class="trend-line"></div>
-                        <div class="trend-label">CPU</div>
-                        <div id="trendCpu" class="trend-line"></div>
-                        <div class="trend-label">RAM</div>
-                        <div id="trendMemory" class="trend-line"></div>
-                    </div>
-                    <div class="anomaly-spikes" id="anomalySpikes"></div>
-                </div>
-            </section>
-        </div>
-
-        <!-- RIGHT COLUMN: AI Detection & Events -->
-        <aside class="sidebar-right">
-            <section class="panel card card-ai">
-                <div class="panel-header">
-                    <span class="panel-icon">🤖</span>
-                    <h3>THREAT HEURISTICS</h3>
-                    <div class="source-label">Source: Heuristics Engine Core</div>
-                </div>
-                <div class="panel-content">
-                    <div class="ai-metrics">
-                        <div class="metric-row">
-                            <span>SUSPICIOUS PROCESSES</span>
-                            <div class="mini-bar-wrap"><div id="barPhishing" class="mini-bar"></div></div>
-                            <span id="valPhishing" class="mono">0</span>
+                    <div class="core-data-grid">
+                        <div class="core-stat">
+                            <label>SYSTEM STATE</label>
+                            <span id="valCoreState" class="mono text-cyan">OPTIMAL</span>
                         </div>
-                        <div class="metric-row">
-                            <span>MALICIOUS FILES</span>
-                            <div class="mini-bar-wrap"><div id="barAnomaly" class="mini-bar"></div></div>
-                            <span id="valAnomaly" class="mono">0</span>
+                        <div class="core-stat">
+                            <label>INTEL SCORE</label>
+                            <span id="valCoreScore" class="mono">100.00</span>
+                        </div>
+                        <div class="core-stat full-width">
+                            <label>ACTIVE SIGNALS</label>
+                            <div id="valCoreSignals" class="mono chips">IDENT_SECURE, HW_STABLE, NET_FLOW_NORMAL</div>
                         </div>
                     </div>
-                    <div class="ai-verdict" id="aiVerdictBox">
-                        <div class="label">AUTOMATED VERDICT</div>
-                        <div id="chipPhishing" class="verdict-chip chip-normal">UNDETERMINED</div>
+
+                    <div class="core-narrative">
+                        <div class="narrative-block">
+                            <label>EXPLANATION (WHY)</label>
+                            <p id="valCoreWhy">System behavior is consistent with established security baselines. No heuristic anomalies detected across neural nodes.</p>
+                        </div>
+                        <div class="narrative-block prediction">
+                            <label>PREDICTION (NEXT)</label>
+                            <p id="valCoreNext">Probability of adversarial perturbation in next 60s: <span class="text-cyan">2.4%</span>. Maintaining high-trust posture.</p>
+                        </div>
                     </div>
-                    <div class="signals-panel" id="signalsBox">
-                        <div class="signals-list" id="signalsList"></div>
+
+                    <div class="core-action-wrap">
+                        <label>AI DEFENSE ORCHESTRATION</label>
+                        <div id="valCoreAction" class="action-badge">ALLOW_ACCESS</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: Monitoring & Propagation (25%) -->
+        <aside class="panel-stack">
+            <section class="card" style="height: 300px; display: flex; flex-direction: column;">
+                <div class="card-header">
+                    <span class="card-icon">🛰️</span>
+                    <h3>Threat Propagation Network</h3>
+                </div>
+                <div class="card-body" style="flex: 1; padding: 0;">
+                    <div class="visual-viewport">
+                        <svg id="mainGraph" width="100%" height="100%"></svg>
                     </div>
                 </div>
             </section>
 
-            <section class="panel card card-feed">
-                <div class="panel-header">
-                    <span class="panel-icon">📜</span>
-                    <h3>THREAT INTELLIGENCE FEED</h3>
-                    <div class="source-label">Source: Local Event Bus</div>
-                    <span class="feed-count" id="feedCount">0</span>
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">🏗️</span>
+                    <h3>Kafka Pipeline Status</h3>
                 </div>
-                <div class="panel-content">
-                    <div class="event-feed" id="eventFeed">
-                        <!-- Logs -->
+                <div class="card-body">
+                    <div class="telemetry-label"><span>EVENTS/SEC</span><span id="valEventsSec" class="mono text-cyan">0</span></div>
+                    <div class="telemetry-label"><span>LATENCY</span><span id="valPipelineLatency" class="mono text-cyan">0ms</span></div>
+                    <div class="telemetry-label"><span>NODES_CONNECTED</span><span id="valActiveNodes" class="mono text-cyan">42</span></div>
+                    <div style="margin-top: 15px; border-top: 1px solid var(--border); padding-top: 10px;">
+                        <div class="telemetry-label"><span>PIPELINE_STATUS</span><span id="statusPipeline" class="mono" style="color: var(--green); font-weight: 800;">STREAMING</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">📜</span>
+                    <h3>Attack Narrative</h3>
+                </div>
+                <div class="card-body">
+                    <div id="attackStoryTerminal" class="terminal"></div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <span class="card-icon">⚡</span>
+                    <h3>Defense Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div id="defenseActionsList" class="mono" style="font-size: 0.75rem;">
+                        <div style="color: var(--text-muted);">NO ACTIVE THREATS</div>
                     </div>
                 </div>
             </section>
         </aside>
     </main>
 
-    <!-- Modal for JSON view -->
-    <div id="jsonModal" class="modal" onclick="closeModal(event)">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3>RAW TELEMETRY DATAGRAM</h3>
-                <button class="modal-close" onclick="$('jsonModal').style.display='none'">×</button>
-            </div>
-            <pre class="json-content" id="jsonContent"></pre>
-        </div>
-    </div>
-
-    <!-- Active Response Alert Overlay -->
-    <div id="responseOverlay" class="response-overlay">
-        <div class="overlay-content">
-            <span id="responseIcon" class="large-icon"></span>
-            <h2 id="responseAction">ISOLATION TRIGGERED</h2>
-            <p id="responseDetail" class="mono"></p>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <script src="/static/js/app.js"></script>
+    <script src="/js/app.js"></script>
 </body>
 </html>

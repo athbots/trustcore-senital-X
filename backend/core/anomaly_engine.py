@@ -14,49 +14,84 @@ class AnomalyEngine:
             "memory": deque(maxlen=window_size),
             "process_count": deque(maxlen=window_size)
         }
+        self.previous_anomalies = deque(maxlen=20) # Trust Memory
 
-    def observe(self, cpu: float, memory: float, process_count: int) -> float:
-        """Add a new sample and return an anomaly_score (0-100)."""
+    def observe(self, cpu: float, memory: float, process_count: int) -> Dict[str, Any]:
+        """
+        Add a new sample and return detailed anomaly data.
+        Implements 'Live Learning' by escalating repeated patterns.
+        """
         score = 0.0
+        details = []
         
-        # 1. Store observation
         if len(self.history["cpu"]) > 0:
-            # Detect Sudden Spikes
             avg_cpu = sum(self.history["cpu"]) / len(self.history["cpu"])
             avg_mem = sum(self.history["memory"]) / len(self.history["memory"])
             avg_proc = sum(self.history["process_count"]) / len(self.history["process_count"])
 
-            # CPU Jump > 30% from average
+            # 1. Detect Spikes with Adaptive Logic
             if cpu > avg_cpu + 30:
-                score += 40.0
+                base_deduc = 40.0
+                multiplier = 1.0 + (0.2 * list(self.previous_anomalies).count("cpu_spike"))
+                score += (base_deduc * multiplier)
+                details.append("cpu_spike")
             
-            # Memory Jump > 10% from average
             if memory > avg_mem + 10:
-                score += 30.0
+                base_deduc = 30.0
+                multiplier = 1.0 + (0.2 * list(self.previous_anomalies).count("memory_spike"))
+                score += (base_deduc * multiplier)
+                details.append("memory_spike")
                 
-            # Process Count increase > 5
             if process_count > avg_proc + 5:
-                score += 30.0
+                base_deduc = 30.0
+                multiplier = 1.0 + (0.2 * list(self.previous_anomalies).count("process_burst"))
+                score += (base_deduc * multiplier)
+                details.append("process_burst")
 
-        # Update History
+        # Update History & Memory
         self.history["cpu"].append(cpu)
         self.history["memory"].append(memory)
         self.history["process_count"].append(process_count)
+        for d in details:
+            self.previous_anomalies.append(d)
 
-        return min(max(score, 0.0), 100.0)
+        final_score = min(max(score, 0.0), 100.0)
+        
+        # 2. Classify Severity
+        if final_score >= 80:
+            level = "CRITICAL"
+        elif final_score >= 50:
+            level = "HIGH"
+        elif final_score >= 25:
+            level = "MEDIUM"
+        elif final_score > 0:
+            level = "LOW"
+        else:
+            level = "SAFE"
 
-    def get_explanations(self, score: float, current_metrics: Dict[str, Any]) -> List[str]:
-        """Generate human-readable explanations if anomalies are detected."""
+        return {
+            "score": final_score,
+            "level": level,
+            "anomalies": details
+        }
+
+    def get_explanations(self, anomaly_data: Dict[str, Any]) -> List[str]:
+        """Generate smart, concise explanations matching the new mandate."""
         explanations = []
-        if score > 0:
-            cpu = current_metrics.get("cpu", 0)
-            avg_cpu = sum(self.history["cpu"]) / max(len(self.history["cpu"]), 1)
-            if cpu > avg_cpu + 30:
-                explanations.append(f"Sudden CPU spike detected: {cpu}% (prev avg: {round(avg_cpu,1)}%)")
+        level = anomaly_data.get("level", "SAFE")
+        anomalies = anomaly_data.get("anomalies", [])
+        
+        mapping = {
+            "cpu_spike": "Significant CPU usage surge detected",
+            "memory_spike": "Unusual memory pressure anomaly",
+            "process_burst": "Sudden process explosion detected"
+        }
+        
+        for a in anomalies:
+            msg = mapping.get(a, "General anomaly detected")
+            # If repeated, mark it as escalated
+            if list(self.previous_anomalies).count(a) > 2:
+                msg += " (Recurrent Pattern - Severity Escalated)"
+            explanations.append(msg)
             
-            proc_count = current_metrics.get("process_count", 0)
-            avg_proc = sum(self.history["process_count"]) / max(len(self.history["process_count"]), 1)
-            if proc_count > avg_proc + 5:
-                explanations.append(f"Anomalous process count increase: +{int(proc_count - avg_proc)} background tasks")
-
         return explanations

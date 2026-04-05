@@ -8,22 +8,25 @@ import sys
 import os
 import socket
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+import time
+import secrets
 
 # Ensure the backend directory is in the path for clean imports
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
-from api.routes.analyze import router as analyze_router
-from api.routes.simulate import router as simulate_router
-from api.routes.status import router as status_router
-from api.routes.system import router as system_router
-from infra.logger import get_logger
-from infra.config import SYSTEM_NAME, SYSTEM_VERSION
+from backend.api.routes.analyze import router as analyze_router
+from backend.api.routes.simulate import router as simulate_router
+from backend.api.routes.status import router as status_router
+from backend.api.routes.system import router as system_router
+from backend.infra.logger import get_logger
+from backend.infra.config import SYSTEM_NAME, SYSTEM_VERSION
 
 logger = get_logger("main")
 
@@ -46,6 +49,19 @@ app = FastAPI(
     docs_url="/docs",
 )
 
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    # Log the full error to stdout for debugging
+    print(f"VALIDATION ERROR: {exc.errors()}")
+    
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={
+            "detail": "Invalid Input: Check your request body parameters",
+            "message": str(exc)
+        },
+    )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -63,14 +79,14 @@ app.include_router(system_router, prefix="/system", tags=["Real System Security"
 FRONTEND_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", "frontend"))
 
 if os.path.isdir(FRONTEND_DIR):
-    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+    app.mount("/css", StaticFiles(directory=os.path.join(FRONTEND_DIR, "css")), name="css")
+    app.mount("/js", StaticFiles(directory=os.path.join(FRONTEND_DIR, "js")), name="js")
+    app.mount("/sound_effects", StaticFiles(directory=os.path.join(FRONTEND_DIR, "sound_effects")), name="sound")
 
     @app.get("/", include_in_schema=False)
-    async def serve_dashboard():
+    async def serve_index():
         index_path = os.path.join(FRONTEND_DIR, "index.html")
-        if os.path.exists(index_path):
-            return FileResponse(index_path)
-        return {"message": "Frontend index.html not found."}
+        return FileResponse(index_path)
 else:
     @app.get("/", include_in_schema=False)
     async def root():
@@ -97,10 +113,37 @@ async def on_startup():
     logger.info(f"  {SYSTEM_NAME} v{SYSTEM_VERSION} — ONLINE")
     logger.info("=" * 60)
     
+    # Start cluster sync if in NODE mode
+    try:
+        from backend.core.node_sync import node_sync
+        node_sync.start()
+    except Exception as e:
+        logger.error(f"Node sync failed to start: {e}")
+
+    # Register self in node registry (Admin)
+    try:
+        from backend.infra.config import SENTINEL_ROLE
+        if SENTINEL_ROLE == "ADMIN":
+            from backend.core.node_registry import node_registry
+            from backend.core.node_info import get_local_info
+            info = get_local_info()
+            node_registry._nodes[info["node_id"]] = {
+                **info,
+                "token": "ADMIN",
+                "status": "ONLINE",
+                "trust_score": 100.0,
+                "role": "admin",
+                "last_seen": time.time(),
+                "last_active_human": time.strftime('%H:%M:%S', time.localtime())
+            }
+            logger.info(f"Admin node registered: {info['node_id']}")
+    except Exception as e:
+        logger.error(f"Admin self-registration failed: {e}")
+
     # Warm up models
     try:
-        from services.phishing_service import analyze_phishing
-        from services.anomaly_service import analyze_anomaly
+        from backend.services.phishing_service import analyze_phishing
+        from backend.services.anomaly_service import analyze_anomaly
         analyze_phishing("warm-up")
         analyze_anomaly([500, 10, 0.4, 60, 0])
         logger.info("AI Models synchronized and ready.")

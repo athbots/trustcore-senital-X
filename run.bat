@@ -36,7 +36,7 @@ if %ERRORLEVEL% neq 0 (
 echo.
 echo [3/4] Setting environment...
 
-set PYTHONPATH=%CD%\backend
+set PYTHONPATH=%CD%
 
 echo.
 echo [4/4] Launching server...

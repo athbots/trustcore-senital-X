@@ -35,6 +35,11 @@ RESPONSE_RULES = {
     "CRITICAL": {"action": "ISOLATE", "description": "Host isolated from network, incident created"},
 }
 
+# Multi-Node Cluster Configuration
+SENTINEL_ROLE = os.getenv("SENTINEL_ROLE", "ADMIN").upper() # "ADMIN" or "NODE"
+ADMIN_URL = os.getenv("ADMIN_URL", "http://localhost:5050")
+JOIN_TOKEN = os.getenv("JOIN_TOKEN", "")
+
 # System metadata
 SYSTEM_VERSION = "1.0.0"
 SYSTEM_NAME = "TrustCore Sentinel X"
