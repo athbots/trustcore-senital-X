@@ -1,120 +1,89 @@
-# 🛡️ TrustCore Sentinel™
+<p align="center">
+  <img src="docs/assets/hero_banner.png" alt="TrustCore Sentinel-X Banner" width="100%" style="border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.3);" />
+</p>
 
-[![License](https://img.shields.io/github/license/athbots/trustcore-sentinel-x)](https://github.com/athbots/trustcore-sentinel-x/blob/main/LICENSE)
-[![Stars](https://img.shields.io/github/stars/athbots/trustcore-sentinel-x?style=social)](https://github.com/athbots/trustcore-sentinel-x/stargazers)
-[![Release](https://img.shields.io/github/v/release/athbots/trustcore-sentinel-x)](https://github.com/athbots/trustcore-sentinel-x/releases)
-### Enterprise AI Trust Infrastructure & Endpoint Intelligence
+# 🛡️ TrustCore Sentinel™ X
 
-TrustCore Sentinel™ is a production-grade, 100% data-driven cybersecurity platform designed for high-fidelity endpoint monitoring, stateful anomaly detection, and autonomous trust evaluation.
+<p align="center">
+  <a href="https://github.com/athbots/trustcore-sentinel-x/blob/main/LICENSE"><img src="https://img.shields.io/github/license/athbots/trustcore-sentinel-x?style=for-the-badge&color=blue" alt="License"></a>
+  <a href="https://github.com/athbots/trustcore-sentinel-x/actions"><img src="https://img.shields.io/github/actions/workflow/status/athbots/trustcore-sentinel-x/ci.yml?style=for-the-badge&color=success" alt="Build Status"></a>
+  <a href="https://python.org"><img src="https://img.shields.io/badge/python-3.12-blue.svg?style=for-the-badge&logo=python&logoColor=white" alt="Python Version"></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi" alt="FastAPI"></a>
+</p>
 
-AI | Machine Learning | Robotics | IoT | Cybersecurity | Python | Automation
+> **Enterprise AI Trust Infrastructure & Endpoint Intelligence**
+> 
+> *TrustCore Sentinel™ X is a production-grade, 100% data-driven cybersecurity platform designed for high-fidelity endpoint monitoring, stateful anomaly detection, and autonomous trust evaluation.*
 
 ---
 
 ## 🚀 Quick Start (Production Boot)
 
-Transform your machine into a monitored asset in less than 30 seconds.
+Transform your machine into a monitored asset in under 30 seconds via the native CLI Orchestrator.
 
-1. **Initialize Environment**:
-   Double-click `run.bat` (Windows) or execute `pip install -r requirements.txt`.
-2. **Launch Console**:
-   The `run.bat` script will automatically start the server on **Port 5050**.
-3. **Access Intelligence**:
-   Open [http://127.0.0.1:5050](http://127.0.0.1:5050) in your browser.
+### Windows (Automated)
+```powershell
+.\run.bat
+```
+*The script will automatically verify python paths, install dependencies, and launch the kernel on Port 5050.*
+
+### Manual Execution (Cross-Platform)
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Start the TrustCore Management CLI
+python cli.py run
+```
+
+Then securely access the Intelligence Dashboard visually at:
+**[http://127.0.0.1:5050](http://127.0.0.1:5050)**
 
 ---
 
 ## 🏛️ System Architecture
 
 ### 🧠 Stateful Anomaly Engine
-Uses a rolling telemetry window (40 samples) and kernel-level observation to detect sudden architectural spikes in CPU, RAM, and Process entropy.
+Uses a rolling telemetry window and high-frequency kernel observation to detect sudden architectural spikes in CPU, RAM, and Process entropy.
 
 ### ⚖️ Technical Trust Fabric
 Enforces a 4-tier decision model mapping physical signals to authoritative security states:
-- **ALLOW (>75)**: Optimal security posture.
-- **MONITOR (50-75)**: Preemptive resource observation.
-- **CHALLENGE (25-50)**: Behavioral verification required.
-- **BLOCK (<25)**: Infrastructure breach mitigation triggered.
+- **`ALLOW (>75)`**: Optimal security posture.
+- **`MONITOR (50-75)`**: Preemptive resource observation.
+- **`CHALLENGE (25-50)`**: Behavioral verification required.
+- **`BLOCK (<25)`**: Infrastructure breach mitigation autonomously triggered.
 
-### 📊 Real-Time Telemetry
-100% data-driven visuals sourcing live data from the host machine via `psutil` and the internal Heuristics Engine. No mock data or random generators are present in this infrastructure.
-
+### ⚔️ Built-in Attack Simulator
+Want to test the defenses safely? The built-in simulator triggers controlled, non-destructive telemetry anomalies mimicking Mitre Attack frameworks. Run:
+```bash
+python cli.py simulate
+```
 
 ---
 
-## 🛠️ Deployment & Execution
+## 🛠️ Advanced Deployments
 
-## Deployments
-
-### Supabase (Backend)
-
-1. Install Supabase CLI: `npm install -g supabase`.
-2. Initialize a Supabase project in the `backend` directory:
-   ```bash
-   cd backend
-   supabase init
-   ```
-3. Deploy functions and database:
-   ```bash
-   supabase start
-   supabase db push
-   supabase functions deploy
-   ```
-4. Update the FastAPI `backend/main.py` to use Supabase environment variables (`SUPABASE_URL`, `SUPABASE_KEY`).
-
-### Vercel (Frontend)
-
-1. Install Vercel CLI: `npm i -g vercel`.
-2. From the `frontend` directory, run:
-   ```bash
-   cd frontend
-   vercel
-   ```
-3. Follow prompts to link to a Vercel project. The site will be deployed at a generated URL.
-4. Ensure the frontend points to the Supabase backend URL (set `API_BASE_URL` in `frontend/js/app.js`).
-
-### Local Production
-```powershell
-./run.bat
+### Cloud Backend (Supabase / Container)
+The core analytics engine can be deployed structurally independent of the client endpoint:
+```yaml
+# Use the included Docker implementation
+docker compose up --build -d
 ```
-
-### Manual Backend Execution
-```bash
-uvicorn backend.main:app --host 127.0.0.1 --port 5050
-```
-
-### Packaging (Portable Executable)
-To build a standalone `.exe`:
-```bash
-pyinstaller --onefile --add-data "frontend;frontend" backend/main.py
-```
-
 
 ---
 
 ## 📂 Infrastructure Map
-- `backend/`: High-concurrency FastAPI kernel.
-- `frontend/`: Real-time SOC dashboard (HTML5/CSS3/Vanilla JS).
-- `run.bat`: Automated production bootstrap.
-- `requirements.txt`: Unified dependency manifest.
+
+| Directory / File | Core Responsibility |
+| --- | --- |
+| 📁 `backend/` | High-concurrency FastAPI kernel and Machine Learning intelligence logic. |
+| 📁 `frontend/` | Real-time SOC dashboard (HTML5 / CSS3 / Vanilla JS). Extremely low latency. |
+| 📁 `tests/` | QA & ML Verification Suites. Run via `python cli.py test`. |
+| 📜 `cli.py` | The cross-platform orchestrator for Server, Simulations, and Diagnostics. |
+| 📜 `run.bat` | One-click Windows deployment bootstrap script. |
 
 ---
 
-## Demo
-Initilizing system
-<img width="2037" height="1185" alt="image" src="https://github.com/user-attachments/assets/3e586b63-ee62-466e-a884-4d47080172ae" />
-
-Allowing access
-<img width="2559" height="1469" alt="image" src="https://github.com/user-attachments/assets/16bc3199-c0c5-4eff-8b89-69a50e729252" />
-Displays current status of device
-<img width="2559" height="1425" alt="image" src="https://github.com/user-attachments/assets/31b0da63-992b-43a9-8a6f-188facf28365" />
-
-a mixed attack deployed 
-<img width="2559" height="1478" alt="image" src="https://github.com/user-attachments/assets/da7ddc31-e207-436f-bf52-3b7132ffdb55" />
-Threat neutralized safely 
-<img width="2554" height="1478" alt="image" src="https://github.com/user-attachments/assets/58d09b24-96ce-4d7b-8bc9-50e44d2ff333" />
-
----
 ## 👨‍💻 Author
 **Anirudh Tyagi**  
-Principal Systems Engineer | AI Trust Infrastructure Architect
+*Principal Systems Engineer | AI Trust Infrastructure Architect*
