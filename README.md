@@ -1,4 +1,8 @@
 # 🛡️ TrustCore Sentinel™
+
+[![License](https://img.shields.io/github/license/athbots/trustcore-sentinel-x)](https://github.com/athbots/trustcore-sentinel-x/blob/main/LICENSE)
+[![Stars](https://img.shields.io/github/stars/athbots/trustcore-sentinel-x?style=social)](https://github.com/athbots/trustcore-sentinel-x/stargazers)
+[![Release](https://img.shields.io/github/v/release/athbots/trustcore-sentinel-x)](https://github.com/athbots/trustcore-sentinel-x/releases)
 ### Enterprise AI Trust Infrastructure & Endpoint Intelligence
 
 TrustCore Sentinel™ is a production-grade, 100% data-driven cybersecurity platform designed for high-fidelity endpoint monitoring, stateful anomaly detection, and autonomous trust evaluation.
@@ -39,6 +43,35 @@ Enforces a 4-tier decision model mapping physical signals to authoritative secur
 ---
 
 ## 🛠️ Deployment & Execution
+
+## Deployments
+
+### Supabase (Backend)
+
+1. Install Supabase CLI: `npm install -g supabase`.
+2. Initialize a Supabase project in the `backend` directory:
+   ```bash
+   cd backend
+   supabase init
+   ```
+3. Deploy functions and database:
+   ```bash
+   supabase start
+   supabase db push
+   supabase functions deploy
+   ```
+4. Update the FastAPI `backend/main.py` to use Supabase environment variables (`SUPABASE_URL`, `SUPABASE_KEY`).
+
+### Vercel (Frontend)
+
+1. Install Vercel CLI: `npm i -g vercel`.
+2. From the `frontend` directory, run:
+   ```bash
+   cd frontend
+   vercel
+   ```
+3. Follow prompts to link to a Vercel project. The site will be deployed at a generated URL.
+4. Ensure the frontend points to the Supabase backend URL (set `API_BASE_URL` in `frontend/js/app.js`).
 
 ### Local Production
 ```powershell
