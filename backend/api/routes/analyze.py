@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from backend.domain.entities.core import ThreatEvent
 from backend.infra.security import verify_api_key, rate_limit
-from backend.api.utils import get_safe_response, standardize_response
+from backend.api.utils import standardize_response
 import time
 import uuid
 from datetime import datetime, timezone
@@ -75,8 +75,10 @@ async def analyze_event(req: ThreatEvent, request: Request) -> dict:
         return standardize_response(standard_data)
 
     except Exception as e:
-        # Check if it's already an HTTPException (like our 400)
         from fastapi import HTTPException
         if isinstance(e, HTTPException):
             raise e
-        return get_safe_response("/analyze", e)
+        # Log the real error and propagate — never silently swallow pipeline failures
+        from backend.infra.logger import get_logger as _get_logger
+        _get_logger("analyze_route").error("Pipeline failure in /analyze: %s", str(e))
+        raise HTTPException(status_code=500, detail=f"Analysis pipeline error: {e}") from e

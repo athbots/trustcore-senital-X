@@ -12,13 +12,13 @@ Routes stay thin (HTTP concern only); this module owns the pipeline logic.
 from datetime import datetime, timezone
 from typing import Any
 
-from services.phishing_service       import analyze_phishing
-from services.anomaly_service        import analyze_anomaly
-from services.risk_engine            import compute_risk
-from services.response_engine        import execute_response
-from services.explainability_engine  import generate_explanation
-from services.attack_chain_tracker   import track_event
-from services.entity_tracker         import track_entity
+from backend.services.phishing_service       import analyze_phishing
+from backend.services.anomaly_service        import analyze_anomaly
+from backend.services.risk_engine            import compute_risk
+from backend.services.response_engine        import execute_response
+from backend.services.explainability_engine  import generate_explanation
+from backend.services.attack_chain_tracker   import track_event
+from backend.services.entity_tracker         import track_entity
 from backend.infra.logger                    import get_logger
 
 logger = get_logger("controller.analysis")
