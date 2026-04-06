@@ -1,5 +1,5 @@
 import unittest
-from core.predictive_engine import PredictiveEngine
+from backend.core.predictive_engine import PredictiveEngine
 
 class TestPredictiveEngine(unittest.TestCase):
     def setUp(self):

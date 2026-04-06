@@ -1,8 +1,8 @@
 import unittest
 import asyncio
-from core.event_pipeline import EventPipeline
-from core.anomaly_engine import AnomalyEngine
-from core.trust_engine import TrustEngine
+from backend.core.event_pipeline import EventPipeline
+from backend.core.anomaly_engine import AnomalyEngine
+from backend.core.trust_engine import TrustEngine
 
 class TestEventPipeline(unittest.TestCase):
     def setUp(self):

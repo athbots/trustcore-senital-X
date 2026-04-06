@@ -1,5 +1,5 @@
 import unittest
-from core.threat_intel import ThreatIntelligence
+from backend.core.threat_intel import ThreatIntelligence
 
 class TestThreatIntelligence(unittest.TestCase):
     def setUp(self):
